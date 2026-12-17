@@ -132,6 +132,13 @@ label{display:block;color:var(--mute);font-size:12px;letter-spacing:1.2px;text-t
 .liveadd{width:100%;margin:0 0 16px;padding:13px;color:var(--red);font-weight:500}
 audio{filter:sepia(.15)}
 .pl.cho,.ln.cho{font-weight:600}
+:root{--gr:#1f8a3c;--rd:#c0392b}
+body.guest.dark{--gr:#4ade80;--rd:#ff6b5e}
+.part{border-radius:14px;padding:1px 10px 4px;margin:0 -10px 2px;transition:background .25s}
+.part.cur{background:rgba(52,199,89,.13);box-shadow:inset 0 0 0 1px rgba(52,199,89,.35)}
+.who{display:inline-block;margin-left:10px;padding:3px 9px;border-radius:999px;font-size:10px;letter-spacing:1.3px;color:#fff;vertical-align:1px;cursor:pointer}
+.who.own{background:var(--gr)}.who.oth{background:var(--rd)}.who.both{background:var(--fg);color:var(--bg)}
+.pl.own,.ln.own{color:var(--gr)}.pl.oth,.ln.oth{color:var(--rd);opacity:.8}
 .sgap{height:.5em}
 .sync{color:var(--mute);font-size:12px;margin:2px 0 0;min-height:16px}
 .sync.err{color:var(--red)}
@@ -235,6 +242,9 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
     <input id="brTitle" placeholder="Новогодний вечер ООО «Ромашка»" oninput="brSet('title',this.value)">
     <label>Цвет акцента</label>
     <div class="sw" id="brSw"></div>
+    <label>Поём по очереди</label>
+    <div class="row" style="align-items:flex-start"><button id="brDuet" style="flex:none" onclick="brSet('duet',!(getEv().brand||{}).duet);renderEvent()">Выкл</button>
+    <div class="hint" style="margin-top:0">Зал видит свои строки зелёным, твои красным, а у тебя наоборот. По умолчанию припев поёт зал, остальное ты. Тапни по подписи части в песне, чтобы сменить: Я, Зал, Вместе. В эфире тапни по части, и она подсветится у гостей. Строка с <b>&gt;</b> в начале достаётся залу.</div></div>
     <div class="blogo"><div class="lt-tile" id="brT1" style="display:none"><img id="brLogo" alt=""></div><div class="dk-tile" id="brT2" style="display:none"><img id="brLogo2" alt=""></div><button onclick="$('brFile').click()">Логотип</button><button id="brDel" class="danger" onclick="brSet('logo','');brSet('logoMono',false);renderEvent()" style="display:none">Убрать</button>
       <input type="file" id="brFile" accept="image/*,.svg,.pdf,application/pdf" hidden onchange="brLogo(this)"></div>
   </div>
@@ -293,7 +303,7 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
   <label>Текст с аккордами</label>
   <div style="display:flex;justify-content:flex-end;margin-top:-30px;margin-bottom:6px"><button class="ic" style="color:var(--red);font-size:13px" onclick="autoMark()">Разметить куплеты</button></div>
   <textarea id="eText" placeholder="[Куплет]&#10;[Am]Строка текста [F]дальше&#10;[C]Ещё строка [G]"></textarea>
-  <div class="hint">Аккорд в скобках перед слогом: <b>[Am]</b>текст.<br>Строка из одного слова в скобках — заголовок: <b>[Припев]</b>.<br>Строка из аккордов: <b>[Am] [F] [C] [G]</b><br>Без разметки аппка сама найдёт припев (то, что повторяется) и куплеты. «Разметить куплеты» вставит заголовки в текст, их можно поправить.</div>
+  <div class="hint">Аккорд в скобках перед слогом: <b>[Am]</b>текст.<br>Строка из одного слова в скобках — заголовок: <b>[Припев]</b>.<br>Строка из аккордов: <b>[Am] [F] [C] [G]</b><br>Роль части: <b>[Куплет 2 · зал]</b>, <b>· я</b> или <b>· все</b>. Строка с <b>&gt;</b> в начале для зала.<br>Без разметки аппка сама найдёт припев (то, что повторяется) и куплеты. «Разметить куплеты» вставит заголовки в текст, их можно поправить.</div>
 </div>
 
 <!-- ОТКРЫТО ПО ССЫЛКЕ -->
@@ -463,7 +473,7 @@ function renderEvent(){
   const e=getEv();if(!e)return go('vEvents');
   const c=evCount(e);$('evN').textContent=pad(c);$('evSub').textContent=plural(c)+' · '+e.blocks.length+' бл.';
   $('evName').value=e.name;$('evDate').value=e.date||'';
-  const br=e.brand||{};$('brTitle').value=br.title||'';const cc=(br.color||'#a8231f').toLowerCase();
+  const br=e.brand||{};$('brTitle').value=br.title||'';$('brDuet').textContent=br.duet?'Вкл':'Выкл';$('brDuet').classList.toggle('on-b',!!br.duet);const cc=(br.color||'#a8231f').toLowerCase();
   $('brSw').innerHTML=SWATCH.map(c=>`<button style="background:${c}" class="${c===cc?'on':''}" onclick="brSet('color','${c}');renderEvent()" aria-label="${c}"></button>`).join('')+`<input id="brHex" value="${esc(cc)}" maxlength="7" onchange="if(/^#[0-9a-f]{6}$/i.test(this.value)){brSet('color',this.value.toLowerCase());renderEvent()}">`;
   const lc=br.logoMono?(br.logoTone==='light'?'lt':br.logoTone==='dark'?'dk':''):'';
   ['brT1','brT2'].forEach(i=>$(i).style.display=br.logo?'':'none');
@@ -641,34 +651,81 @@ function lineMode(L){
   return {st,labels};
 }
 
-function lyricsHTML(text,shift,chords){
-  let cho=false,out='',gap=false;
+/* ---- ЧАСТИ ПЕСНИ И РОЛИ: m = поёт артист, g = поёт зал, b = все вместе ---- */
+const ROLE_RE=/\s*[·:|]\s*(я|зал|вы|все|вместе)\s*$/i;
+const roleOf=w=>({'я':'m','зал':'g','вы':'g','все':'b','вместе':'b'})[w.toLowerCase()];
+const ROLE_WORD={m:'я',g:'зал',b:'все'};
+function parseParts(text){
+  const parts=[];let cur=null;
   for(const line of autoStruct(text||'').split('\n')){
     const t=line.trim(),m=t.match(SEC_RE);
-    if(m&&!CHORD_RE.test(m[1])){const n=m[1].replace(/:\s*$/,'');cho=isChoName(n);out+=`<div class="sec">${esc(n)}</div>`;gap=false;continue}
-    if(!t){gap=!!out;continue}
-    if(gap){out+='<div class="sgap"></div>';gap=false}
-    const c=cho?' cho':'';
-    if(!chords){const pl=line.replace(/\[([^\]]+)\]/g,(a,b)=>CHORD_RE.test(b)?'':a).replace(/ {2,}/g,' ').trim();if(pl)out+=`<div class="pl${c}">${esc(pl)}</div>`;continue}
-    if(!/\[[^\]]+\]/.test(line)){out+=`<div class="pl${c}">${esc(line)}</div>`;continue}
-    let o='',ch='';
-    for(const p of line.split(/(\[[^\]]+\])/)){
-      const mm=p.match(/^\[([^\]]+)\]$/);
-      if(mm){if(ch)o+=seg(ch,' ');ch=trChord(mm[1],shift);continue}
-      if(p===''&&!ch)continue;
-      p.split(/(?<=\s)/).forEach((w,i)=>{o+=seg(i===0?ch:'',w)});ch='';
-    }
-    if(ch)o+=seg(ch,' ');out+=`<div class="ln${c}">${o}</div>`;
+    if(m&&!CHORD_RE.test(m[1])){let n=m[1],r=null;const rm=n.match(ROLE_RE);if(rm){r=roleOf(rm[1]);n=n.slice(0,rm.index)}n=n.replace(/:\s*$/,'').trim();
+      cur={name:n,role:r||(isChoName(n)?'g':'m'),lines:[]};parts.push(cur);continue}
+    if(!cur){if(!t)continue;cur={name:'',role:'m',lines:[]};parts.push(cur)}
+    cur.lines.push(line);
   }
+  return parts;
+}
+function lineHTML(line,shift,chords,cls){
+  if(!chords){const pl=line.replace(/\[([^\]]+)\]/g,(a,b)=>CHORD_RE.test(b)?'':a).replace(/ {2,}/g,' ').trim();return pl?`<div class="pl${cls}">${esc(pl)}</div>`:''}
+  if(!/\[[^\]]+\]/.test(line))return`<div class="pl${cls}">${esc(line)}</div>`;
+  let o='',ch='';
+  for(const p of line.split(/(\[[^\]]+\])/)){
+    const mm=p.match(/^\[([^\]]+)\]$/);
+    if(mm){if(ch)o+=seg(ch,' ');ch=trChord(mm[1],shift);continue}
+    if(p===''&&!ch)continue;
+    p.split(/(?<=\s)/).forEach((w,i)=>{o+=seg(i===0?ch:'',w)});ch='';
+  }
+  if(ch)o+=seg(ch,' ');return`<div class="ln${cls}">${o}</div>`;
+}
+/* o: {duet, me (экран артиста), cur (подсвеченная часть), tap (артист может тапать), artist} */
+function lyricsHTML(text,shift,chords,o){
+  o=o||{};let out='';
+  parseParts(text).forEach((pt,i)=>{
+    const lab=r=>o.me?{m:'Я',g:'ЗАЛ',b:'ВМЕСТЕ'}[r]:{m:(o.artist||'Артист'),g:'ВЫ',b:'ВСЕ ВМЕСТЕ'}[r];
+    const side=r=>r==='b'?'both':((r==='m')===!!o.me?'own':'oth');
+    let h='';
+    if(pt.name||o.duet){
+      const who=o.duet?`<span class="who ${side(pt.role)}"${o.me?` onclick="event.stopPropagation();cycleRole(${i})"`:''}>${esc(lab(pt.role))}</span>`:'';
+      h=`<div class="sec">${esc(pt.name)}${who}</div>`;
+    }
+    let body='',gap=false;
+    pt.lines.forEach(line=>{
+      let t=line.trim(),r=pt.role;
+      if(/^[><]\s*/.test(t)){r=t[0]==='>'?'g':'m';line=line.replace(/^\s*[><]\s*/,'');t=line.trim()}
+      if(!t){gap=!!body;return}
+      if(gap){body+='<div class="sgap"></div>';gap=false}
+      const cls=(isChoName(pt.name)?' cho':'')+(o.duet?' '+side(r):'');
+      body+=lineHTML(line,shift,chords,cls);
+    });
+    out+=`<div class="part${o.duet&&i===o.cur?' cur':''}" data-i="${i}"${o.tap?` onclick="setPart(${i})"`:''}>${h}${body}</div>`;
+  });
   return out;
 }
+/* артист: тап по подписи части меняет роль (я → зал → все), записывается в текст песни */
+function cycleRole(i){
+  const s=byId(cur);if(!s)return;
+  let lines=(s.text||'').split('\n');
+  if(!lines.some(l=>isHead(l)))lines=autoStruct(s.text||'').split('\n');
+  const parts=parseParts(lines.join('\n'));const pt=parts[i];if(!pt)return;
+  const next={m:'g',g:'b',b:'m'}[pt.role];
+  let k=-1;const idx=lines.findIndex(l=>{if(isHead(l)){k++;return k===i-(parts[0]&&!parts[0].name?1:0)}return false});
+  if(!pt.name||idx<0){lines.unshift('[Начало · '+ROLE_WORD[next]+']')}
+  else{const m=lines[idx].trim().match(SEC_RE);let n=m[1].replace(ROLE_RE,'').replace(/:\s*$/,'').trim();lines[idx]='['+n+' · '+ROLE_WORD[next]+']'}
+  s.text=lines.join('\n');save();renderSong();
+}
+/* артист в эфире: тап по части подсвечивает её у гостей */
+let curPart=-1;
+function setPart(i){if(!ctx||liveEv!==ctx)return;curPart=curPart===i?-1:i;postNow(ctx,cur+(curPart>=0?'#'+curPart:''));
+  document.querySelectorAll('#sBody .part').forEach(e=>e.classList.toggle('cur',+e.dataset.i===curPart))}
+const duetOn=evId=>{const e=events.find(x=>x.id===evId);return!!(e&&e.brand&&e.brand.duet)};
 function autoMark(){const v=$('eText').value;const o=autoStruct(v);if(o===v)return alert(v.trim()?'Не нашёл повторов: припев не определить':'Сначала вставь текст');$('eText').value=o}
 
 /* ---- ПРОСМОТР ---- */
 function inEv(evId,id){const e=events.find(x=>x.id===evId);return !!e&&e.blocks.some(b=>b.songs.includes(id))}
 async function addLive(){const e=events.find(x=>x.id===liveEv);if(!e)return;if(!e.blocks.length)e.blocks.push({id:uid(),name:'Блок 1',songs:[]});
   if(!inEv(liveEv,cur))e.blocks[e.blocks.length-1].songs.push(cur);save();clearTimeout(pushT);await push();openSong(cur,liveEv)}
-function openSong(id,evId){if(!evId&&liveEv&&inEv(liveEv,id))evId=liveEv;cur=id;ctx=evId;const s=byId(id);shift=s.shift||0;if(evId&&liveEv===evId)postNow(evId,id);go('vSong');renderSong();keepAwake()}
+function openSong(id,evId){if(!evId&&liveEv&&inEv(liveEv,id))evId=liveEv;if(id!==cur)curPart=-1;cur=id;ctx=evId;const s=byId(id);shift=s.shift||0;if(evId&&liveEv===evId)postNow(evId,id);go('vSong');renderSong();keepAwake()}
 function back(){ctx?openEvent(ctx):go('vLib')}
 function renderSong(){
   const s=byId(cur);if(!s)return back();
@@ -685,7 +742,8 @@ function renderSong(){
   $('sProg').innerHTML=progHTML(s.prog,shift);$('sProg').classList.toggle('on',!!(s.prog||'').trim());
   $('sBody').style.fontSize=size+'px';
   $('sBody').classList.toggle('hide-ch',hideCh);$('bCh').classList.toggle('on-b',!hideCh);
-  $('sBody').innerHTML=lyricsHTML(s.text,shift,true)||'<div class="mute" style="font-size:15px">Текста пока нет, жми ✎</div>';
+  const du=!!ctx&&duetOn(ctx);
+  $('sBody').innerHTML=lyricsHTML(s.text,shift,true,{duet:du,me:true,cur:curPart,tap:du&&liveEv===ctx})||'<div class="mute" style="font-size:15px">Текста пока нет, жми ✎</div>';
   const pv=sq[pos-1],nx=sq[pos+1],fin=!nx&&ctx&&liveEv===ctx;
   if(ctx&&liveEv===ctx)$('sBlock').textContent='● эфир · '+$('sBlock').textContent;
   $('sLiveAdd').style.display=liveEv&&events.some(e=>e.id===liveEv)&&!inEv(liveEv,cur)?'':'none';
@@ -980,19 +1038,26 @@ async function initGuest(id){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)gPoll()});
 }
 let gShown='',gTries={};
-function gStart(){const n=gEv.now||{};gNow=n.s||'';gNowT=n.t||0;
+function gStart(){const n=gEv.now||{};const sp=String(n.s||'').split('#');gNow=sp[0];gPart=sp[1]!=null?+sp[1]:-1;gNowT=n.t||0;
   if(gNow==='__end')gShowFinal();else if(gNow&&gById(gNow)){gShown=gNow;gOpen(gNow,true)}else go('vGuest')}
 async function gLoad(id,first){
   try{const r=await fetch(API+'/e/'+encodeURIComponent(id),{cache:'no-store'});
     if(r.status===404){if(!gEv)$('gList').innerHTML='<div class="empty">Сетлист не найден. Проверь ссылку</div>';return}
     if(!r.ok)throw 0;const d=await r.json();gEv=d;lsSet('g_ev_'+id,JSON.stringify(d));gApply();
-    if(first)gStart();else{const n=d.now||{};if((n.t||0)>=gNowT){gNowT=n.t||0;gNow=n.s||''}gSync()}
+    if(first)gStart();else{const n=d.now||{};if((n.t||0)>=gNowT){gNowT=n.t||0;const sp=String(n.s||'').split('#');gNow=sp[0];gPart=sp[1]!=null?+sp[1]:-1}gSync()}
     if($('vGSong').classList.contains('on'))gRenderSong();
   }catch(e){if(!gEv)$('gList').innerHTML='<div class="empty">Нет интернета. Обнови страницу, когда появится связь</div>'}
 }
 async function gPoll(){if(document.hidden||!gEv)return;
   try{const r=await fetch(API+'/now/'+encodeURIComponent(gEv.id),{cache:'no-store'});if(!r.ok)return;const d=await r.json();gSetNow(d.s||'',d.t||0)}catch(e){}}
-function gSetNow(s,t){if(t&&t<gNowT)return;if(t)gNowT=t;if(s===gNow)return;gNow=s;gSync()}
+let gPart=-1;
+function gSetNow(s,t){if(t&&t<gNowT)return;if(t)gNowT=t;const [id,p]=String(s||'').split('#'),part=p!=null&&p!==''?+p:-1;
+  if(id===gNow&&part===gPart)return;const changed=id!==gNow;gNow=id;gPart=part;if(changed)gSync();else gHighlight()}
+function gHighlight(){
+  if(gCur!==gNow||!$('vGSong').classList.contains('on'))return;let el=null;
+  document.querySelectorAll('#gsBody .part').forEach(e=>{const on=+e.dataset.i===gPart;e.classList.toggle('cur',on&&!!(gEv.brand&&gEv.brand.duet));if(on)el=e});
+  if(el&&gFollowOn)el.scrollIntoView({behavior:'smooth',block:'center'});
+}
 function gSync(){
   if(gNow==='__end'){if(!$('vGFinal').classList.contains('on'))gShowFinal();return}
   if($('vGFinal').classList.contains('on')&&gNow)gFollowOn=true;
@@ -1027,11 +1092,12 @@ function gRenderSong(){
   $('gsPos').innerHTML=(s.id===gNow?'<span class="dot" style="display:inline-block;margin-right:8px;vertical-align:1px"></span>Сейчас поём · ':'')+esc(s.block)+' · '+(p+1)+'/'+all.length;
   $('gsTitle').textContent=s.title;$('gsMini').textContent=s.title;$('gsMeta').textContent=s.artist||'';
   $('gsBody').style.fontSize=gSize+'px';
-  $('gsBody').innerHTML=lyricsHTML(s.text,0,false)||'<div class="mute">Текст скоро появится</div>';
+  const du=!!(gEv.brand&&gEv.brand.duet);
+  $('gsBody').innerHTML=lyricsHTML(s.text,0,false,{duet:du,me:false,cur:s.id===gNow?gPart:-1,artist:(gEv.final&&gEv.final.artist)||'Артист'})||'<div class="mute">Текст скоро появится</div>';
   const pv=all[p-1],nx=all[p+1];
   $('gPrev').textContent=pv?'← '+pv.title:'←';$('gPrev').disabled=!pv;
   $('gNext').textContent=nx?nx.title+' →':'→';$('gNext').disabled=!nx;
-  gPillUpdate();
+  gPillUpdate();setTimeout(gHighlight,60);
 }
 function gStep(d){const all=gSongs(),p=all.findIndex(x=>x.id===gCur)+d;if(all[p])gOpen(all[p].id)}
 function gBack(){go('vGuest');gRenderList()}
