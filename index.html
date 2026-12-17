@@ -130,7 +130,10 @@ audio{filter:sepia(.15)}
 .sync.err{color:var(--red)}
 .brand{border-radius:22px;padding:6px 16px 16px;margin:4px 0 14px}
 .brand .row{margin-top:4px}
-.brand input[type=color]{height:46px;padding:4px;width:64px;flex:none}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw button{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.sw button.on{box-shadow:0 0 0 2px var(--fg)}
+.sw input{width:96px;padding:7px 10px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
 .blogo{display:flex;align-items:center;gap:10px;margin-top:10px}
 .blogo img{width:48px;height:48px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid var(--line)}
 .modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(40,30,25,.35);padding:18px}
@@ -216,7 +219,9 @@ body.guest.dark button{background:#221e1a;border-color:#2f2a25;box-shadow:none;c
   <div class="brand glass">
     <div class="lbl" style="border:none;padding-bottom:2px">Для гостей</div>
     <label>Подпись сверху (компания, повод)</label>
-    <div class="row"><input id="brTitle" placeholder="Новогодний вечер ООО «Ромашка»" oninput="brSet('title',this.value)"><input type="color" id="brColor" value="#a8231f" oninput="brSet('color',this.value)"></div>
+    <input id="brTitle" placeholder="Новогодний вечер ООО «Ромашка»" oninput="brSet('title',this.value)">
+    <label>Цвет акцента</label>
+    <div class="sw" id="brSw"></div>
     <div class="blogo"><img id="brLogo" alt="" style="display:none"><button onclick="$('brFile').click()">Логотип</button><button id="brDel" class="danger" onclick="brSet('logo','');renderEvent()" style="display:none">Убрать</button>
       <input type="file" id="brFile" accept="image/*" hidden onchange="brLogo(this)"></div>
   </div>
@@ -423,7 +428,8 @@ function renderEvent(){
   const e=getEv();if(!e)return go('vEvents');
   const c=evCount(e);$('evN').textContent=pad(c);$('evSub').textContent=plural(c)+' · '+e.blocks.length+' бл.';
   $('evName').value=e.name;$('evDate').value=e.date||'';
-  const br=e.brand||{};$('brTitle').value=br.title||'';$('brColor').value=br.color||'#a8231f';
+  const br=e.brand||{};$('brTitle').value=br.title||'';const cc=(br.color||'#a8231f').toLowerCase();
+  $('brSw').innerHTML=SWATCH.map(c=>`<button style="background:${c}" class="${c===cc?'on':''}" onclick="brSet('color','${c}');renderEvent()" aria-label="${c}"></button>`).join('')+`<input id="brHex" value="${esc(cc)}" maxlength="7" onchange="if(/^#[0-9a-f]{6}$/i.test(this.value)){brSet('color',this.value.toLowerCase());renderEvent()}">`;
   $('brLogo').style.display=br.logo?'':'none';if(br.logo)$('brLogo').src=br.logo;$('brDel').style.display=br.logo?'':'none';
   $('bLive').classList.toggle('live-on',liveEv===e.id);$('bLive').textContent=liveEv===e.id?'● Эфир':'Эфир';
   let n=0;
@@ -828,6 +834,7 @@ function sendFinal(){
 }
 
 /* ---- БРЕНДИНГ ---- */
+const SWATCH=['#a8231f','#c8102e','#e0592a','#d4a017','#2e7d4f','#1f5fa8','#2b2b2b','#8a6d4b'];
 function brSet(k,v){const e=getEv();e.brand=Object.assign({},e.brand,{[k]:v});save()}
 function brLogo(inp){
   const f=inp.files[0];inp.value='';if(!f)return;const img=new Image();
