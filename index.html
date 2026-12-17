@@ -752,9 +752,22 @@ async function push(){
   catch(e){syncState=String(e.message)==='401'?'key':'err';if(syncState==='err')pushT=setTimeout(push,15000)}
   syncLabel();
 }
+/* первое подключение устройства: ничего не теряем, объединяем телефон и сервер */
+function mergeIn(d){
+  const out=d.songs.map(x=>Object.assign({},x)),byI=new Map(out.map(x=>[x.id,x])),byK=new Map(out.map(x=>[sk(x),x])),remap={};
+  songs.forEach(l=>{const r=byI.get(l.id)||byK.get(sk(l));if(!r){out.push(l);byK.set(sk(l),l);return}
+    if(r.id!==l.id)remap[l.id]=r.id;
+    ['key','bpm','notes','audio'].forEach(f=>{if(!r[f]&&l[f])r[f]=l[f]});
+    if((l.text||'').length>(r.text||'').length)r.text=l.text;if(r.shift==null&&l.shift!=null)r.shift=l.shift});
+  const evs=(d.events||[]).slice(),eI=new Set(evs.map(e=>e.id));
+  events.forEach(e=>{e.blocks.forEach(b=>b.songs=b.songs.map(i=>remap[i]||i));if(!eI.has(e.id))evs.push(e)});
+  songs=out;events=evs;settings=Object.assign({},d.settings||{},settings.final&&(settings.final.text||(settings.final.links||[]).length)?{final:settings.final}:{});
+  const v=(document.querySelector('.view.on')||{}).id;if(v==='vLib')renderLib();else if(v==='vEvents')renderEvents();
+}
 async function pull(first){
   try{const d=await api('/state');const loc=+lsGet('setlist_upd')||0;
-    if(d.updatedAt&&(d.updatedAt>loc||(first&&d.songs&&d.songs.length))){songs=d.songs;events=d.events;settings=d.settings||{};songs.forEach(s=>{if(!s.id)s.id=uid()});persist();lsSet('setlist_upd',String(d.updatedAt));syncState='ok';syncAt=Date.now();
+    if(first&&d.songs&&d.songs.length){mergeIn(d);save();syncState='wait'}
+    else if(d.updatedAt&&d.updatedAt>loc){songs=d.songs;events=d.events;settings=d.settings||{};songs.forEach(s=>{if(!s.id)s.id=uid()});persist();lsSet('setlist_upd',String(d.updatedAt));syncState='ok';syncAt=Date.now();
       const v=(document.querySelector('.view.on')||{}).id;if(v==='vLib')renderLib();else if(v==='vEvents')renderEvents();else if(v==='vEvent')renderEvent();else if(v==='vSong')renderSong()}
     else await push();
   }catch(e){syncState=String(e.message)==='401'?'key':'err'}
