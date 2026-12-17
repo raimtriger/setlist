@@ -200,6 +200,11 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
 .glinks a{display:block;padding:15px;border-radius:16px;border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:500}
 .glinks a.main{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .gpl{text-align:left}
+.gtips{margin:6px 0 22px;text-align:left}
+.tipb{display:block;text-align:center;padding:15px;border-radius:16px;border:1.5px solid var(--fg);color:var(--fg);text-decoration:none;font-weight:600;margin-top:12px}
+.tipn{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 10px 10px 16px;border:1px solid var(--line);border-radius:16px}
+.tipn span{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:16px;letter-spacing:.5px}
+.tipn button{flex:none}
 body.tvmode{background:#0f0d0b;color:#f1ebe3;--fg:#f1ebe3;--bg:#0f0d0b;--mute:#958c82;overflow:hidden}
 body.tvmode .view{max-width:none;padding:0}
 .tv{height:100vh;display:flex;align-items:center;justify-content:center;gap:6vw;padding:5vh 6vw}
@@ -368,6 +373,13 @@ body.tvend .tvfin{display:flex;animation:tvin .8s ease}
   <input id="stFArtist" placeholder="RAIM TRIGER">
   <label>Ссылки (каждая с новой строки: название | адрес). Первая будет главной кнопкой</label>
   <textarea id="stFLinks" style="min-height:22vh" placeholder="Заказать выступление | https://t.me/...&#10;Яндекс Музыка | https://music.yandex.ru/...&#10;VK | https://vk.com/raimtrigeroff"></textarea>
+  <label>Чаевые: ссылка на перевод (из приложения банка)</label>
+  <input id="stTLink" placeholder="https://..." autocomplete="off">
+  <label>Чаевые: номер карты или телефона для СБП (необязательно)</label>
+  <input id="stTNum" placeholder="+7 999 000-00-00" autocomplete="off">
+  <label>Чаевые: подпись</label>
+  <input id="stTNote" placeholder="Т-Банк, Раим Т.">
+  <div class="hint">Видно гостям на финальном экране и на ТВ. Ссылка открывает перевод в один тап, а номер гости смогут скопировать.</div>
 </div>
 
 <!-- QR -->
@@ -426,6 +438,7 @@ body.tvend .tvfin{display:flex;animation:tvin .8s ease}
 <div id="vGFinal" class="view"><div class="gfin">
   <div class="glogo" role="img" aria-label="RAIM TRIGER"></div><p id="gfText"></p><div class="mute" id="gfArtist" style="font-family:var(--serif);font-size:18px"></div>
   <div class="glinks" id="gfLinks"></div>
+  <div class="gtips" id="gfTips"></div>
   <div class="lbl" style="text-align:left">Плейлист вечера</div><div class="gpl" id="gfList"></div>
   <div class="btns"><button onclick="go('vGuest')">Тексты песен</button></div>
 </div></div>
@@ -999,7 +1012,7 @@ addEventListener('online',()=>{if(key()&&!GUEST)push()});
 /* ---- НАСТРОЙКИ ---- */
 function openSettings(){
   const f=settings.final||{};$('stKey').value=key();$('stFText').value=f.text||'';$('stFArtist').value=f.artist||'';
-  $('stFLinks').value=(f.links||[]).map(l=>l.label+' | '+l.url).join('\n');$('stPing').textContent='';go('vSet');
+  $('stFLinks').value=(f.links||[]).map(l=>l.label+' | '+l.url).join('\n');const t=f.tips||{};$('stTLink').value=t.link||'';$('stTNum').value=t.num||'';$('stTNote').value=t.note||'';$('stPing').textContent='';go('vSet');
 }
 /* ссылки: «Название | адрес», «Название адрес», «@ник», адрес без https */
 function normUrl(u){u=u.trim().replace(/[),.;]+$/,'');if(/^@\w/.test(u))return'https://t.me/'+u.slice(1);if(/^\+?\d[\d\s()-]{8,}$/.test(u))return'tel:'+u.replace(/[^\d+]/g,'');if(!/^(https?:|tel:|mailto:)/i.test(u))u='https://'+u;return u}
@@ -1015,7 +1028,8 @@ function parseLinks(t){
 async function saveSettings(){
   const k=$('stKey').value.trim();const had=key();lsSet('setlist_key',k);
   const fin={text:$('stFText').value.trim(),artist:$('stFArtist').value.trim(),
-    links:parseLinks($('stFLinks').value)};
+    links:parseLinks($('stFLinks').value),
+    tips:{link:($('stTLink').value.trim()?normUrl($('stTLink').value):''),num:$('stTNum').value.trim(),note:$('stTNote').value.trim()}};
   const finSet=fin.text||fin.artist||fin.links.length;
   const lost=$('stFLinks').value.split('\n').filter(l=>l.trim()).length-fin.links.length;
   $('stFLinks').value=fin.links.map(l=>l.label+' | '+l.url).join('\n');
@@ -1149,7 +1163,11 @@ function tvEnd(on){
   if(on){const f=(tvEv&&tvEv.final)||{};$('tvFText').textContent=f.text||'Спасибо, что пели вместе!';
     const l=(f.links||[])[0];$('tvFLink').innerHTML='';
     if(l&&window.qrcode){const q=qrcode(0,'M');q.addData(l.url);q.make();
-      $('tvFLink').innerHTML=`<div class="q">${q.createSvgTag({cellSize:8,margin:1,scalable:true})}</div><div><b>${esc(l.label)}</b><span>Наведите камеру</span></div>`}}
+      $('tvFLink').innerHTML=`<div class="q">${q.createSvgTag({cellSize:8,margin:1,scalable:true})}</div><div><b>${esc(l.label)}</b><span>Наведите камеру</span></div>`}
+    const t=f.tips||{};if(window.qrcode&&(t.link||t.num)){let h='<div><b>Чаевые артисту</b>';
+      if(t.link){const q=qrcode(0,'M');q.addData(t.link);q.make();h=`<div class="q">${q.createSvgTag({cellSize:8,margin:1,scalable:true})}</div>`+h}
+      h+=(t.num?`<span style="display:block;font-size:3.4vh;color:var(--fg);margin-top:.6vh;white-space:nowrap">${esc(t.num)}</span>`:'')+(t.note?`<span>${esc(t.note)}</span>`:'')+'</div>';
+      $('tvFLink').innerHTML+=`<span style="width:4vw"></span>`+h}}
   document.body.classList.toggle('tvend',on);
 }
 function tvShow(s){
@@ -1269,9 +1287,15 @@ function gPillUpdate(){
   el.classList.toggle('on',!!show);if(show)el.innerHTML=`<span class="dot"></span>Сейчас поём: ${esc(x.title)} →`;
 }
 function gToast(t){const el=$('gToast');el.textContent=t;el.classList.add('on');clearTimeout(gToast.t);gToast.t=setTimeout(()=>el.classList.remove('on'),2600)}
+async function copyTip(){const v=((gEv.final||{}).tips||{}).num||'';try{await navigator.clipboard.writeText(v.replace(/[^\d+]/g,''));gToast('Номер скопирован')}catch(e){prompt('Скопируйте номер:',v)}}
 function gShowFinal(){
   const f=gEv.final||{};$('gfText').textContent=f.text||'Спасибо, что пели вместе!';$('gfArtist').textContent=f.artist||'';
   $('gfLinks').innerHTML=(f.links||[]).map((l,i)=>`<a class="${i?'':'main'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('');
+  const t=f.tips||{};
+  $('gfTips').innerHTML=t.link||t.num?`<div class="lbl" style="text-align:left">Чаевые артисту</div>
+    ${t.link?`<a class="tipb" href="${esc(t.link)}" target="_blank" rel="noopener">Отправить чаевые</a>`:''}
+    ${t.num?`<div class="tipn"><span>${esc(t.num)}</span><button onclick="copyTip()">Скопировать</button></div>`:''}
+    ${t.note?`<div class="mute" style="font-size:13px;margin-top:6px">${esc(t.note)}</div>`:''}`:'';
   let n=0;$('gfList').innerHTML=gSongs().map(s=>{n++;const q=encodeURIComponent((s.artist?s.artist+' ':'')+s.title);
     return`<a href="https://music.yandex.ru/search?text=${q}" target="_blank" rel="noopener">${row(s,n,{click:''})}</a>`}).join('');
   gFollowOn=true;go('vGFinal');
