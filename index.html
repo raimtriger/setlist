@@ -197,6 +197,22 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
 .glinks a{display:block;padding:15px;border-radius:16px;border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:500}
 .glinks a.main{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .gpl{text-align:left}
+body.tvmode{background:#0f0d0b;color:#f1ebe3;--fg:#f1ebe3;--bg:#0f0d0b;--mute:#958c82;overflow:hidden}
+body.tvmode .view{max-width:none;padding:0}
+.tv{height:100vh;display:flex;align-items:center;justify-content:center;gap:6vw;padding:5vh 6vw}
+.tvq{background:#fff;border-radius:3vh;padding:3vh;flex:none}
+.tvq svg{display:block;width:min(70vh,44vw);height:auto}
+.tvi{flex:1;min-width:0;max-width:46vw}
+.tvi img{max-height:12vh;max-width:30vw;display:none;margin-bottom:3vh}
+.tvi img.lt{filter:none}.tvi img.dk{filter:brightness(0) invert(1)}
+.tvb{color:var(--mute);font-size:2.2vh;letter-spacing:.3vh;text-transform:uppercase;margin-bottom:2vh}
+.tvh{font-family:var(--serif);font-weight:600;font-size:11vh;line-height:1}
+.tvs{color:var(--mute);font-size:3.2vh;margin-top:3vh;line-height:1.4}
+.tvnow{margin-top:5vh;font-size:2.2vh;letter-spacing:.3vh;text-transform:uppercase;color:var(--mute);min-height:9vh}
+.tvnow b{display:block;font-family:var(--serif);text-transform:none;letter-spacing:0;font-size:5vh;color:var(--fg);margin-top:1vh;font-weight:600}
+.tvnow .dot{display:inline-block;margin-right:1.2vh;vertical-align:.2vh}
+.tvu{margin-top:4vh;font-size:2.4vh;color:var(--mute);word-break:break-all}
+@media (orientation:portrait){.tv{flex-direction:column;text-align:center;gap:4vh}.tvq svg{width:min(60vw,50vh)}.tvi{max-width:90vw}.tvi img{margin:0 auto 3vh}}
 .gpl a{color:inherit;text-decoration:none}
 .gpl .song .t small{display:block}
 </style>
@@ -334,8 +350,25 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
   <h3 id="qrTitle">Сетлист для гостей</h3><div class="mute" style="font-size:13px">Наведите камеру, тексты откроются на телефоне</div>
   <div id="qrBox"></div><div class="qlink" id="qrLink"></div>
   <div class="btns" style="margin:0"><button onclick="copyGuest()">Скопировать</button><button onclick="window.open($('qrLink').textContent)">Открыть</button></div>
+  <div class="lbl" style="text-align:left;margin-top:14px">Экран для телевизора</div>
+  <div class="mute" style="font-size:13px;text-align:left;margin:6px 0 8px">Отдельная ссылка для организаторов: открывают её на телевизоре или проекторе, и на весь экран висит QR с подписью «Поём вместе».</div>
+  <div class="qlink" id="tvLink"></div>
+  <div class="btns" style="margin:0"><button onclick="copyText($('tvLink').textContent)">Скопировать</button><button onclick="window.open($('tvLink').textContent)">Открыть</button></div>
   <div id="qrWarn"></div>
 </div></div>
+<!-- ЭКРАН ДЛЯ ТВ -->
+<div id="vTV" class="view" onclick="tvFull()">
+  <div class="tv">
+    <div class="tvq"><div id="tvQR"></div></div>
+    <div class="tvi">
+      <img id="tvLogo" alt="">
+      <div class="tvb" id="tvBrand"></div>
+      <div class="tvh">Поём вместе</div>
+      <div class="tvs">Наведите камеру телефона на QR-код, и тексты песен откроются у вас на экране</div>
+      <div class="tvu" id="tvUrl"></div>
+    </div>
+  </div>
+</div>
 
 <!-- ГОСТИ: список -->
 <div id="vGuest" class="view">
@@ -393,7 +426,8 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sk=s=>(s.artist+'|'+s.title).toLowerCase().trim();
 
 const API=lsGet('setlist_api')||'https://api.duddl.ru/setlist-api';
-const GUEST=new URLSearchParams(location.search).get('e');
+const GUEST=new URLSearchParams(location.search).get('e')||new URLSearchParams(location.search).get('tv');
+const TVMODE=!!new URLSearchParams(location.search).get('tv');
 let songs=[],events=[];
 try{songs=JSON.parse(lsGet(LS))||[]}catch(e){}
 try{events=JSON.parse(lsGet(LSE))||[]}catch(e){}
@@ -1036,7 +1070,7 @@ const guestUrl=id=>location.origin+location.pathname.replace(/index\.html$/,'')+
 function loadQRlib(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='assets/qrcode.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function openQR(){
   const e=getEv();const url=guestUrl(e.id);
-  $('qrTitle').textContent=e.name||'Сетлист для гостей';$('qrLink').textContent=url;
+  $('qrTitle').textContent=e.name||'Сетлист для гостей';$('qrLink').textContent=url;$('tvLink').textContent=tvUrl(e.id);
   const w=[];if(!key())w.push('Нет ключа сервера (⚙ в «Песнях»). Без него гости не увидят сетлист.');
   else{push();if(syncState==='err')w.push('Сервер сейчас не отвечает: гости увидят сетлист, как только он сохранится.')}
   if(!seqOf(e.id).length)w.push('В выступлении пока нет песен.');
@@ -1045,6 +1079,28 @@ async function openQR(){
   catch(err){$('qrBox').textContent='QR не загрузился, но ссылка ниже работает'}
   $('mQR').classList.add('on');
 }
+async function copyText(u){try{await navigator.clipboard.writeText(u);alert('Ссылка скопирована')}catch(e){prompt('Скопируй ссылку:',u)}}
+const tvUrl=id=>location.origin+location.pathname.replace(/index\.html$/,'')+'?tv='+id;
+/* ---- ЭКРАН ДЛЯ ТВ: большой QR + что играет сейчас ---- */
+let tvEv=null;
+async function initTV(id){/* постоянный QR, без лишнего */
+  document.body.classList.add('tvmode');$('tabbar').style.display='none';document.title='Тексты песен · QR';
+  go('vTV');const url=guestUrl(id);$('tvUrl').textContent=url.replace(/^https?:\/\//,'');
+  try{await loadQRlib();const q=qrcode(0,'M');q.addData(url);q.make();$('tvQR').innerHTML=q.createSvgTag({cellSize:10,margin:1,scalable:true})}catch(e){}
+  const load=async()=>{try{const r=await fetch(API+'/e/'+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)return;tvEv=await r.json();
+    const b=tvEv.brand||{};$('tvBrand').textContent=[b.title,tvEv.name].filter(Boolean).join(' · ');
+    $('tvLogo').style.display=b.logo?'block':'none';if(b.logo){$('tvLogo').src=b.logo;$('tvLogo').className=b.logoMono?(b.logoTone==='dark'?'dk':''):''}
+    }catch(e){}};
+  await load();setInterval(load,300000);keepAwake();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
+}
+function tvShow(s){
+  const id=String(s||'').split('#')[0];
+  if(id==='__end'){$('tvNow').innerHTML='Спасибо, что пели вместе!';return}
+  const x=tvEv&&tvEv.blocks.flatMap(b=>b.songs).find(z=>z.id===id);
+  $('tvNow').innerHTML=x?`<span class="dot"></span>Сейчас поём<b>${esc(x.title)}</b>`:'';
+}
+function tvFull(){try{document.fullscreenElement||document.documentElement.requestFullscreen()}catch(e){}}
 async function copyGuest(){const u=$('qrLink').textContent;try{await navigator.clipboard.writeText(u);alert('Ссылка скопирована')}catch(e){prompt('Скопируй ссылку:',u)}}
 
 /* ================= ГОСТИ ================= */
@@ -1177,7 +1233,7 @@ async function syncRemote(){
     const v=(document.querySelector('.view.on')||{}).id;if(v==='vSong')renderSong();else if(v==='vLib')renderLib();else if(v==='vEvents')renderEvents();else if(v==='vEvent')renderEvent();
   }catch(e){}
 }
-if(GUEST)initGuest(GUEST);
+if(TVMODE)initTV(GUEST);else if(GUEST)initGuest(GUEST);
 else{stampAll(true);if(!key()&&Object.keys(dedupe()).length+migrateProg())save();if(!checkHash())go('vLib');(key()?pull():syncRemote()).then(importSongs);
   addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key())pull()})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
