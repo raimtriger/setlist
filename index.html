@@ -419,7 +419,29 @@ function dedupe(){
   events.forEach(e=>e.blocks.forEach(b=>{const seen=new Set();b.songs=b.songs.map(i=>map[i]||i).filter(i=>!seen.has(i)&&seen.add(i))}));
   return map;
 }
-function save(){const m=dedupe();if(m[cur])cur=m[cur];persist();lsSet('setlist_upd',String(Date.now()));schedPush();return m}
+/* ---- СИНХРОНИЗАЦИЯ БЕЗ ПОТЕРЬ: у каждой песни/выступления своя метка времени, удаления помнятся ---- */
+let snap={};
+function stampAll(init){
+  const now=Date.now(),ns={},del=settings.deleted=settings.deleted||{};
+  const st=(x,k)=>{const h=hash(JSON.stringify(Object.assign({},x,{u:0})));if(!init&&snap[k]!==undefined&&snap[k]!==h)x.u=now;if(!init&&snap[k]===undefined&&!x.u)x.u=now;ns[k]=h};
+  songs.forEach(x=>st(x,'s:'+x.id));events.forEach(x=>st(x,'e:'+x.id));
+  const sh=hash(JSON.stringify(Object.assign({},settings,{deleted:0,imported:0,u:0})));if(!init&&snap.set!==undefined&&snap.set!==sh)settings.u=now;ns.set=sh;
+  if(!init)Object.keys(snap).forEach(k=>{if(k!=='set'&&!(k in ns))del[k]=now});
+  snap=ns;
+}
+function mergeState(d){
+  const rs=d.settings||{},del=Object.assign({},rs.deleted||{});
+  Object.entries(settings.deleted||{}).forEach(([k,v])=>{if(!(del[k]>=v))del[k]=v});
+  const mergeList=(L,R,pre)=>{const m=new Map();(R||[]).forEach(x=>m.set(x.id,x));(L||[]).forEach(x=>{const r=m.get(x.id);if(!r||(x.u||0)>(r.u||0))m.set(x.id,x)});
+    return[...m.values()].filter(x=>!(del[pre+x.id]>=(x.u||0)))};
+  songs=mergeList(songs,d.songs,'s:');events=mergeList(events,d.events,'e:');
+  const base=(settings.u||0)>(rs.u||0)?settings:rs;
+  settings=Object.assign({},base,{deleted:del,imported:[...new Set([...(rs.imported||[]),...(settings.imported||[])])]});
+  songs.forEach(x=>{if(!x.id)x.id=uid()});
+  const m=dedupe();Object.keys(m).forEach(id=>{del['s:'+id]=Date.now()});migrateProg();
+  stampAll(true);persist();
+}
+function save(){const m=dedupe();if(m[cur])cur=m[cur];stampAll(false);persist();lsSet('setlist_upd',String(Date.now()));schedPush();return m}
 if(!GUEST)persist();
 
 const byId=id=>songs.find(s=>s.id===id);
@@ -872,7 +894,9 @@ async function api(path,opt={}){
 function schedPush(){if(!key()||GUEST)return;clearTimeout(pushT);syncState='wait';syncLabel();pushT=setTimeout(push,1200)}
 async function push(){
   clearTimeout(pushT);if(!key())return;
-  try{await api('/state',{method:'PUT',body:JSON.stringify({songs,events,settings,updatedAt:+lsGet('setlist_upd')||Date.now()})});syncState='ok';syncAt=Date.now()}
+  try{const d=await api('/state');const before=songs.length+'/'+events.length;mergeState(d);
+    if(before!==songs.length+'/'+events.length){const v=(document.querySelector('.view.on')||{}).id;if(v==='vLib')renderLib();else if(v==='vEvents')renderEvents();else if(v==='vEvent')renderEvent()}
+    await api('/state',{method:'PUT',body:JSON.stringify({songs,events,settings,updatedAt:Date.now()})});syncState='ok';syncAt=Date.now()}
   catch(e){syncState=String(e.message)==='401'?'key':'err';if(syncState==='err')pushT=setTimeout(push,15000)}
   syncLabel();
 }
@@ -890,10 +914,9 @@ function mergeIn(d){
 }
 async function pull(first){
   try{const d=await api('/state');const loc=+lsGet('setlist_upd')||0;
-    if(first&&d.songs&&d.songs.length){mergeIn(d);save();syncState='wait'}
-    else if(d.updatedAt&&d.updatedAt>loc){songs=d.songs;events=d.events;settings=d.settings||{};songs.forEach(s=>{if(!s.id)s.id=uid()});if(Object.keys(dedupe()).length+migrateProg())save();else persist();lsSet('setlist_upd',String(d.updatedAt));syncState='ok';syncAt=Date.now();
-      const v=(document.querySelector('.view.on')||{}).id;if(v==='vLib')renderLib();else if(v==='vEvents')renderEvents();else if(v==='vEvent')renderEvent();else if(v==='vSong')renderSong()}
-    else await push();
+    mergeState(d);
+    const v=(document.querySelector('.view.on')||{}).id;if(v==='vLib')renderLib();else if(v==='vEvents')renderEvents();else if(v==='vEvent')renderEvent();else if(v==='vSong'&&byId(cur))renderSong();
+    await api('/state',{method:'PUT',body:JSON.stringify({songs,events,settings,updatedAt:Date.now()})});syncState='ok';syncAt=Date.now();
   }catch(e){syncState=String(e.message)==='401'?'key':'err'}
   syncLabel();
 }
@@ -1155,7 +1178,8 @@ async function syncRemote(){
   }catch(e){}
 }
 if(GUEST)initGuest(GUEST);
-else{if(Object.keys(dedupe()).length+migrateProg())save();if(!checkHash())go('vLib');(key()?pull():syncRemote()).then(importSongs)}
+else{stampAll(true);if(!key()&&Object.keys(dedupe()).length+migrateProg())save();if(!checkHash())go('vLib');(key()?pull():syncRemote()).then(importSongs);
+  addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key())pull()})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
