@@ -122,6 +122,12 @@ label{display:block;color:var(--mute);font-size:12px;letter-spacing:1.2px;text-t
 .tools button{flex:1;min-width:0;height:44px;padding:0;font-size:15px}
 .tools .key{min-width:44px;text-align:center}
 .tools .gap{width:4px;flex:none}
+.prog{display:none;margin-top:10px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--line);font-size:17px;line-height:1.55;overflow-wrap:anywhere}
+.prog.on{display:block}
+.prog b{color:var(--ch);font-family:var(--serif);font-weight:700;font-size:21px;margin-right:.45em}
+.prog .pl2{color:var(--mute);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;margin-right:.6em}
+.prog .pb{color:var(--line);margin-right:.45em}
+.prog .pr{display:block}
 .chk{width:26px;text-align:center;color:var(--red);font-weight:700;font-size:18px}
 .liveadd{width:100%;margin:0 0 16px;padding:13px;color:var(--red);font-weight:500}
 audio{filter:sepia(.15)}
@@ -255,6 +261,7 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
       <button id="bCh" onclick="toggleCh()">♪</button>
       <button onclick="openEdit(cur)">✎</button>
     </div>
+    <div class="prog" id="sProg"></div>
   </div>
   <div id="scr" class="scr glass"><button class="sp-b" onclick="spd(-1)">−</button><button id="bScroll" class="go" onclick="toggleScroll()"><svg viewBox="0 0 24 24"><path d="M12 4v13M6 12l6 6 6-6"/></svg></button><button class="sp-b" onclick="spd(1)">+</button></div>
   <div id="sBlock" class="gh" style="margin-top:0"></div>
@@ -279,6 +286,8 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
     <div><label>Тональность</label><input id="eKey" placeholder="Am"></div>
     <div><label>BPM</label><input id="eBpm" inputmode="numeric"></div>
   </div>
+  <label>Цепочка аккордов (видна сверху, транспонируется)</label>
+  <textarea id="eProg" style="min-height:0;height:76px" placeholder="Dm F Am Am&#10;Куплет: Am F C G | Припев: F G Am"></textarea>
   <label>Аудио — имя файла в папке assets</label><input id="eAudio" placeholder="minus-let-it-be.mp3">
   <label>Заметки (капо, вступление, кто поёт)</label><input id="eNotes">
   <label>Текст с аккордами</label>
@@ -668,6 +677,7 @@ function renderSong(){
   if(s.audio){const src='assets/'+encodeURIComponent(s.audio);if(au.dataset.src!==src){au.pause();au.src=src;au.dataset.src=src}au.style.display=''}
   else{au.pause();au.removeAttribute('src');au.dataset.src='';au.style.display='none'}
   $('sKey').textContent=s.key?trChord(s.key,shift):(shift?(shift>0?'+':'')+shift:'—');
+  $('sProg').innerHTML=progHTML(s.prog,shift);$('sProg').classList.toggle('on',!!(s.prog||'').trim());
   $('sBody').style.fontSize=size+'px';
   $('sBody').classList.toggle('hide-ch',hideCh);$('bCh').classList.toggle('on-b',!hideCh);
   $('sBody').innerHTML=lyricsHTML(s.text,shift,true)||'<div class="mute" style="font-size:15px">Текста пока нет, жми ✎</div>';
@@ -677,6 +687,17 @@ function renderSong(){
   $('bPrev').textContent=pv?'← '+byId(pv.id).title:'←';$('bPrev').disabled=!pv;
   $('bNext').textContent=nx?byId(nx.id).title+' →':(fin?'Финал →':'→');$('bNext').disabled=!nx&&!fin;
 }
+/* цепочка аккордов: аккорды крупно и с транспонированием, «Куплет:» подписью, | разделителем */
+function progHTML(p,sh){
+  return(p||'').split('\n').filter(l=>l.trim()).map(l=>'<span class="pr">'+l.trim().split(/\s+/).map(w=>{
+    if(w==='|'||w==='–'||w==='-')return'<span class="pb">|</span>';
+    const c=w.replace(/[,;]$/,'');if(isChord(c))return'<b>'+esc(trChord(c,sh))+'</b>';
+    if(/:$/.test(w))return'<span class="pl2">'+esc(w.slice(0,-1))+'</span>';
+    return'<span class="pl2">'+esc(w)+'</span>'}).join('')+'</span>').join('');
+}
+/* если в «Тональность» вписали несколько аккордов, переносим их в цепочку */
+function migrateProg(){let n=0;songs.forEach(s=>{const k=(s.key||'').trim(),t=k.split(/[\s,]+/).filter(Boolean);
+  if(t.length>=2&&t.filter(isChord).length>=2&&!s.prog){s.prog=k;s.key='';n++}});return n}
 function seg(c,t){return`<span class="sg"><i>${esc(c)}</i><span>${esc(t)||' '}</span></span>`}
 function step(d){const sq=seqOf(ctx),p=sq.findIndex(x=>x.id===cur)+d;if(p>=0&&p<sq.length)openSong(sq[p].id,ctx);else if(d>0&&ctx&&liveEv===ctx)sendFinal()}
 function tr(d){shift=shift+d;if(shift>6)shift-=12;if(shift<-6)shift+=12;byId(cur).shift=shift;save();renderSong()}
@@ -713,12 +734,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---- РЕДАКТОР ---- */
 function openEdit(id){
   edit=id;const s=id?byId(id):{};
-  $('eTitle').value=s.title||'';$('eArtist').value=s.artist||'';$('eKey').value=s.key||'';$('eBpm').value=s.bpm||'';
+  $('eTitle').value=s.title||'';$('eArtist').value=s.artist||'';$('eKey').value=s.key||'';$('eProg').value=s.prog||'';$('eBpm').value=s.bpm||'';
   $('eAudio').value=s.audio||'';$('eNotes').value=s.notes||'';$('eText').value=s.text||'';
   $('bDel').style.display=id?'':'none';go('vEdit');
 }
 function saveSong(){
-  const d={title:$('eTitle').value.trim(),artist:$('eArtist').value.trim(),key:$('eKey').value.trim(),bpm:$('eBpm').value.trim(),
+  const d={title:$('eTitle').value.trim(),artist:$('eArtist').value.trim(),key:$('eKey').value.trim(),prog:$('eProg').value.trim(),bpm:$('eBpm').value.trim(),
     audio:$('eAudio').value.trim(),notes:$('eNotes').value.trim(),text:$('eText').value};
   const id=edit||uid();if(!edit)songs.push(Object.assign({id},d));else Object.assign(byId(edit),d);
   const m=save();if(m[id])setTimeout(()=>alert('Такая песня уже была в репертуаре. Объединил их в одну, текст оставил более полный'),60);
@@ -807,7 +828,7 @@ function mergeIn(d){
 async function pull(first){
   try{const d=await api('/state');const loc=+lsGet('setlist_upd')||0;
     if(first&&d.songs&&d.songs.length){mergeIn(d);save();syncState='wait'}
-    else if(d.updatedAt&&d.updatedAt>loc){songs=d.songs;events=d.events;settings=d.settings||{};songs.forEach(s=>{if(!s.id)s.id=uid()});if(Object.keys(dedupe()).length)save();else persist();lsSet('setlist_upd',String(d.updatedAt));syncState='ok';syncAt=Date.now();
+    else if(d.updatedAt&&d.updatedAt>loc){songs=d.songs;events=d.events;settings=d.settings||{};songs.forEach(s=>{if(!s.id)s.id=uid()});if(Object.keys(dedupe()).length+migrateProg())save();else persist();lsSet('setlist_upd',String(d.updatedAt));syncState='ok';syncAt=Date.now();
       const v=(document.querySelector('.view.on')||{}).id;if(v==='vLib')renderLib();else if(v==='vEvents')renderEvents();else if(v==='vEvent')renderEvent();else if(v==='vSong')renderSong()}
     else await push();
   }catch(e){syncState=String(e.message)==='401'?'key':'err'}
@@ -1051,7 +1072,7 @@ async function syncRemote(){
   }catch(e){}
 }
 if(GUEST)initGuest(GUEST);
-else{if(Object.keys(dedupe()).length)save();if(!checkHash())go('vLib');if(key())pull();else syncRemote()}
+else{if(Object.keys(dedupe()).length+migrateProg())save();if(!checkHash())go('vLib');if(key())pull();else syncRemote()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
