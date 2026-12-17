@@ -382,7 +382,25 @@ if(!GUEST&&lsGet('setlist_seed')!=='1'){const have=new Set(songs.map(sk));SEED.f
 songs.forEach(s=>{if(!s.id)s.id=uid()});
 let settings={};try{settings=JSON.parse(lsGet('setlist_settings'))||{}}catch(e){}
 function persist(){lsSet(LS,JSON.stringify(songs));lsSet(LSE,JSON.stringify(events));lsSet('setlist_settings',JSON.stringify(settings))}
-function save(){persist();lsSet('setlist_upd',String(Date.now()));schedPush()}
+/* ---- ДУБЛИКАТЫ: одно и то же название + совпадающий исполнитель → одна песня ---- */
+const nT=t=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/\([^)]*\)/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const nA=a=>new Set(String(a||'').toLowerCase().replace(/ё/g,'е').replace(/^из\s+/,'').split(/[^\p{L}\p{N}]+/u).filter(w=>w&&!['feat','ft','и','and','x','from'].includes(w)));
+function sameArtist(a,b){const A=nA(a),B=nA(b);if(!A.size||!B.size)return true;const [s1,s2]=A.size<=B.size?[A,B]:[B,A];return[...s1].every(w=>s2.has(w))}
+function dedupe(){
+  const map={},byT={};
+  songs.forEach(x=>{const t=nT(x.title);if(!t)return;(byT[t]=byT[t]||[]).push(x)});
+  Object.values(byT).forEach(g=>{for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){const a=g[i],b=g[j];
+    if(!a||!b||map[a.id]||map[b.id]||!sameArtist(a.artist,b.artist))continue;
+    const [k,o]=(b.text||'').length>(a.text||'').length?[b,a]:[a,b];
+    ['key','bpm','notes','audio'].forEach(f=>{if(!k[f]&&o[f])k[f]=o[f]});if(k.shift==null&&o.shift!=null)k.shift=o.shift;
+    if((o.artist||'').length>(k.artist||'').length&&!nA(k.artist).size)k.artist=o.artist;
+    map[o.id]=k.id}});
+  if(!Object.keys(map).length)return map;
+  songs=songs.filter(x=>!map[x.id]);
+  events.forEach(e=>e.blocks.forEach(b=>{const seen=new Set();b.songs=b.songs.map(i=>map[i]||i).filter(i=>!seen.has(i)&&seen.add(i))}));
+  return map;
+}
+function save(){const m=dedupe();if(m[cur])cur=m[cur];persist();lsSet('setlist_upd',String(Date.now()));schedPush();return m}
 if(!GUEST)persist();
 
 const byId=id=>songs.find(s=>s.id===id);
@@ -702,8 +720,9 @@ function openEdit(id){
 function saveSong(){
   const d={title:$('eTitle').value.trim(),artist:$('eArtist').value.trim(),key:$('eKey').value.trim(),bpm:$('eBpm').value.trim(),
     audio:$('eAudio').value.trim(),notes:$('eNotes').value.trim(),text:$('eText').value};
-  if(!edit){const s=Object.assign({id:uid()},d);songs.push(s);save();openSong(s.id,null)}
-  else{Object.assign(byId(edit),d);save();openSong(edit,ctx)}
+  const id=edit||uid();if(!edit)songs.push(Object.assign({id},d));else Object.assign(byId(edit),d);
+  const m=save();if(m[id])setTimeout(()=>alert('Такая песня уже была в репертуаре. Объединил их в одну, текст оставил более полный'),60);
+  openSong(m[id]||id,edit?ctx:null)
 }
 function cancelEdit(){edit?openSong(edit,ctx):go('vLib')}
 function delSong(){if(!confirm('Удалить песню из библиотеки?'))return;
@@ -788,7 +807,7 @@ function mergeIn(d){
 async function pull(first){
   try{const d=await api('/state');const loc=+lsGet('setlist_upd')||0;
     if(first&&d.songs&&d.songs.length){mergeIn(d);save();syncState='wait'}
-    else if(d.updatedAt&&d.updatedAt>loc){songs=d.songs;events=d.events;settings=d.settings||{};songs.forEach(s=>{if(!s.id)s.id=uid()});persist();lsSet('setlist_upd',String(d.updatedAt));syncState='ok';syncAt=Date.now();
+    else if(d.updatedAt&&d.updatedAt>loc){songs=d.songs;events=d.events;settings=d.settings||{};songs.forEach(s=>{if(!s.id)s.id=uid()});if(Object.keys(dedupe()).length)save();else persist();lsSet('setlist_upd',String(d.updatedAt));syncState='ok';syncAt=Date.now();
       const v=(document.querySelector('.view.on')||{}).id;if(v==='vLib')renderLib();else if(v==='vEvents')renderEvents();else if(v==='vEvent')renderEvent();else if(v==='vSong')renderSong()}
     else await push();
   }catch(e){syncState=String(e.message)==='401'?'key':'err'}
@@ -1032,7 +1051,7 @@ async function syncRemote(){
   }catch(e){}
 }
 if(GUEST)initGuest(GUEST);
-else{if(!checkHash())go('vLib');if(key())pull();else syncRemote()}
+else{if(Object.keys(dedupe()).length)save();if(!checkHash())go('vLib');if(key())pull();else syncRemote()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
