@@ -569,29 +569,34 @@ function autoStruct(text){
   let st=[];let c=[];
   lines.forEach(l=>{if(l.trim())c.push(l);else if(c.length){st.push(c);c=[]}});if(c.length)st.push(c);
   const avg=lines.filter(l=>l.trim()).length/st.length;
-  let labels=st.length>=2&&avg<=10?stanzaMode(st):null;
+  let labels=st.length>=3||(st.length===2&&avg<=10)?stanzaMode(st):null;
   if(!labels){const r=lineMode(lines.filter(l=>l.trim()));if(!r)return text;st=r.st;labels=r.labels}
   return st.map((s,i)=>(labels[i]==='Припев'&&labels[i-1]==='Припев'?'':'['+labels[i]+']\n')+s.join('\n')).join('\n\n');
 }
 
+/* строфа = один и тот же кусок несколько раз подряд (припев x2, x3) → длина куска */
+function period(a){const n=a.length;for(let p=2;p<=n/2;p++){if(n%p)continue;let ok=true;for(let q=p;q<n;q+=p)if(ssim(a.slice(0,p),a.slice(q,q+p))<.75){ok=false;break}if(ok)return p}return n}
 function stanzaMode(st){
   const N=st.map(s=>s.map(normL));
   /* куплет+припев слиплись без пустой строки: отрезаем хвост, если он совпадает с другой строфой */
   for(let pass=0;pass<2;pass++){
     for(let i=0;i<st.length;i++){
       if(st[i].length<4)continue;
+      if(period(N[i])<N[i].length)continue;
       for(let j=0;j<st.length;j++){if(j===i||N[j].length<2||N[j].length>=N[i].length)continue;
         const k=N[i].length-N[j].length,tail=N[i].slice(k),head=N[i].slice(0,N[j].length);
-        if(k>=2&&ssim(tail,N[j])>=.75){st.splice(i,1,st[i].slice(0,k),st[i].slice(k));N.splice(i,1,N[i].slice(0,k),N[i].slice(k));break}
-        if(k>=2&&ssim(head,N[j])>=.75){st.splice(i,1,st[i].slice(0,N[j].length),st[i].slice(N[j].length));N.splice(i,1,N[i].slice(0,N[j].length),N[i].slice(N[j].length));break}
+        const sT=ssim(tail,N[j]),sH=ssim(head,N[j]);
+        if(k>=2&&sT>=.75&&sT>sH){st.splice(i,1,st[i].slice(0,k),st[i].slice(k));N.splice(i,1,N[i].slice(0,k),N[i].slice(k));break}
+        if(k>=2&&sH>=.75){st.splice(i,1,st[i].slice(0,N[j].length),st[i].slice(N[j].length));N.splice(i,1,N[i].slice(0,N[j].length),N[i].slice(N[j].length));break}
       }
     }
   }
   const g=[];const reps=[];
-  N.forEach((s,i)=>{let k=reps.findIndex(r=>ssim(s,N[r])>=.6);if(k<0){k=reps.length;reps.push(i)}g[i]=k});
+  const B=N.map(a=>a.slice(0,period(a)));
+  B.forEach((s,i)=>{let k=reps.findIndex(r=>ssim(s,B[r])>=.6);if(k<0){k=reps.length;reps.push(i)}g[i]=k});
   const cnt={};g.forEach(k=>cnt[k]=(cnt[k]||0)+1);
   let ch=-1;Object.keys(cnt).forEach(k=>{k=+k;if(cnt[k]<2)return;
-    if(ch<0||cnt[k]>cnt[ch]||(cnt[k]===cnt[ch]&&N[reps[k]].length>N[reps[ch]].length))ch=k});
+    if(ch<0||cnt[k]>cnt[ch]||(cnt[k]===cnt[ch]&&B[reps[k]].length>B[reps[ch]].length))ch=k});
   if(ch<0)return null;
   const labels=[],vn={};let v=0,seenCh=0;
   const uniqLen=st.filter((s,i)=>cnt[g[i]]===1).map(s=>s.length).sort((a,b)=>a-b);
@@ -1055,6 +1060,18 @@ function gShowFinal(){
   gFollowOn=true;go('vGFinal');
 }
 
+/* ---- НОВЫЕ ПЕСНИ ИЗ assets/import.json: добавляются один раз, без дублей ---- */
+async function importSongs(){
+  try{const r=await fetch('assets/import.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const txt=await r.text(),h=hash(txt);settings.imported=settings.imported||[];if(settings.imported.includes(h))return;
+    const d=JSON.parse(txt);let n=0;
+    (d.songs||[]).forEach(x=>{const ex=songs.find(s=>nT(s.title)===nT(x.title)&&sameArtist(s.artist,x.artist));
+      if(ex){if(!(ex.text||'').trim()&&x.text)ex.text=x.text;return}songs.push(Object.assign({id:uid()},x));n++});
+    settings.imported.push(h);save();
+    const v=(document.querySelector('.view.on')||{}).id;if(v==='vLib')renderLib();
+    if(n)setTimeout(()=>alert('Добавил в репертуар новых песен: '+n),300);
+  }catch(e){}
+}
 /* ---- ОБЩАЯ БАЗА ИЗ assets/setlist.json ---- */
 function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h+':'+s.length}
 async function syncRemote(){
@@ -1072,7 +1089,7 @@ async function syncRemote(){
   }catch(e){}
 }
 if(GUEST)initGuest(GUEST);
-else{if(Object.keys(dedupe()).length+migrateProg())save();if(!checkHash())go('vLib');if(key())pull();else syncRemote()}
+else{if(Object.keys(dedupe()).length+migrateProg())save();if(!checkHash())go('vLib');(key()?pull():syncRemote()).then(importSongs)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
