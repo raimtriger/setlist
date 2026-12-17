@@ -124,6 +124,58 @@ label{display:block;color:var(--mute);font-size:12px;letter-spacing:1.2px;text-t
 .tools .gap{width:4px;flex:none}
 .chk{width:26px;text-align:center;color:var(--red);font-weight:700;font-size:18px}
 audio{filter:sepia(.15)}
+.pl.cho,.ln.cho{font-weight:600}
+.sgap{height:.5em}
+.sync{color:var(--mute);font-size:12px;margin:2px 0 0;min-height:16px}
+.sync.err{color:var(--red)}
+.brand{border-radius:22px;padding:6px 16px 16px;margin:4px 0 14px}
+.brand .row{margin-top:4px}
+.brand input[type=color]{height:46px;padding:4px;width:64px;flex:none}
+.blogo{display:flex;align-items:center;gap:10px;margin-top:10px}
+.blogo img{width:48px;height:48px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(40,30,25,.35);padding:18px}
+.modal.on{display:flex}
+.modal .box{background:#fbf8f4;border-radius:24px;padding:22px;width:min(100%,420px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal .box h3{font-family:var(--serif);font-size:26px;font-weight:600;margin-bottom:4px}
+#qrBox{background:#fff;border-radius:16px;padding:14px;margin:14px auto;width:min(100%,300px)}
+#qrBox svg{display:block;width:100%;height:auto}
+.qlink{font-size:13px;color:var(--mute);word-break:break-all;margin-bottom:12px}
+.warn{background:#fff3e8;color:#8a3b12;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px;text-align:left;line-height:1.5}
+.live-on{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+/* ---- гости ---- */
+body.guest.dark{--bg:#15120f;--fg:#f1ebe3;--mute:#958c82;--line:#2c2723;color-scheme:dark}
+body.guest.dark .sbar{background:rgba(21,18,15,.88)}
+body.guest.dark button{background:#221e1a;border-color:#2f2a25;box-shadow:none;color:var(--fg)}
+.gtop{display:flex;align-items:center;gap:12px;min-height:44px}
+.gtop img{width:44px;height:44px;border-radius:12px;object-fit:contain;background:#fff;display:none}
+.gbrand{flex:1;color:var(--mute);font-size:12px;letter-spacing:1.6px;text-transform:uppercase}
+.gth{width:44px;height:44px;padding:0;font-size:18px;flex:none}
+.ghero{margin:22px 0 20px}
+.ghero b{display:block;font-family:var(--serif);font-size:40px;font-weight:600;line-height:1.05}
+.ghero span{color:var(--mute);font-family:var(--serif);font-size:18px}
+.gnow{display:flex;align-items:center;gap:14px;border-radius:20px;padding:16px 18px;margin-bottom:6px;cursor:pointer;background:var(--fg);color:var(--bg)}
+.gnow .t{flex:1;min-width:0}
+.gnow small{display:block;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;opacity:.65;margin-bottom:3px}
+.gnow b{display:block;font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gnow .ar{font-size:24px}
+.song.now b{color:var(--red)}
+.song.now .n{color:var(--red)}
+.gfoot{color:var(--mute);font-size:12px;text-align:center;margin-top:34px;letter-spacing:.4px}
+.gpill{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:6;display:none;max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:14px 22px;border-radius:999px;background:var(--fg);color:var(--bg);font-size:15px;font-weight:500;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.gpill.on{display:block}
+.gpill .dot{display:inline-block;margin-right:9px;vertical-align:1px}
+.gtoast{position:fixed;left:50%;top:84px;transform:translate(-50%,-260%);z-index:30;background:var(--red);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;transition:transform .3s;max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtoast.on{transform:translate(-50%,0)}
+#gsBody{line-height:1.45;overflow-wrap:anywhere}
+.gfin{text-align:center;padding-top:30px}
+.gfin .big{font-size:76px}
+.gfin p{font-family:var(--serif);font-size:21px;margin:10px 0 4px;white-space:pre-wrap}
+.glinks{display:flex;flex-direction:column;gap:10px;margin:22px 0 8px}
+.glinks a{display:block;padding:15px;border-radius:16px;border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:500}
+.glinks a.main{background:var(--red);border-color:var(--red);color:#fff}
+.gpl{text-align:left}
+.gpl a{color:inherit;text-decoration:none}
+.gpl .song .t small{display:block}
 </style>
 </head>
 <body>
@@ -131,11 +183,13 @@ audio{filter:sepia(.15)}
 <!-- БИБЛИОТЕКА -->
 <div id="vLib" class="view">
   <header><img class="logo" src="icons/icon-192.png" alt=""><h1>setlist</h1>
+    <button onclick="openSettings()" aria-label="Настройки">⚙</button>
     <button onclick="exportData()">⇩</button>
     <button onclick="$('imp').click()">⇧</button>
     <input type="file" id="imp" accept=".json" hidden onchange="importData(this)">
   </header>
-  <input class="search" id="q" type="search" placeholder="Поиск песни или артиста" style="margin-top:12px" oninput="renderLib()">
+  <div class="sync" id="syncSt"></div>
+  <input class="search" id="q" type="search" placeholder="Поиск песни или артиста" style="margin-top:8px" oninput="renderLib()">
   <div class="lbl" id="libLbl">Репертуар</div><div id="lib"></div>
   <button class="fab glass" onclick="openEdit(null)">+ песня</button>
 </div>
@@ -150,12 +204,22 @@ audio{filter:sepia(.15)}
 <!-- ОДНО ВЫСТУПЛЕНИЕ -->
 <div id="vEvent" class="view">
   <div class="bar"><button onclick="go('vEvents')">←</button><span class="sp"></span>
+    <button id="bLive" onclick="toggleLive()">Эфир</button>
+    <button onclick="openQR()">QR гостям</button>
+    <button onclick="sendFinal()">Финал</button>
     <button onclick="shareEvent(null)">Поделиться</button>
     <button class="danger" onclick="delEvent()">Удалить</button>
   </div>
   <div class="hero" style="margin-bottom:6px"><div class="big" id="evN">00</div><div class="sub2" id="evSub">песен</div></div>
   <input class="ev-name" id="evName" placeholder="Название мероприятия" oninput="evSet('name',this.value)">
   <input type="date" id="evDate" onchange="evSet('date',this.value)" >
+  <div class="brand glass">
+    <div class="lbl" style="border:none;padding-bottom:2px">Для гостей</div>
+    <label>Подпись сверху (компания, повод)</label>
+    <div class="row"><input id="brTitle" placeholder="Новогодний вечер ООО «Ромашка»" oninput="brSet('title',this.value)"><input type="color" id="brColor" value="#a8231f" oninput="brSet('color',this.value)"></div>
+    <div class="blogo"><img id="brLogo" alt="" style="display:none"><button onclick="$('brFile').click()">Логотип</button><button id="brDel" class="danger" onclick="brSet('logo','');renderEvent()" style="display:none">Убрать</button>
+      <input type="file" id="brFile" accept="image/*" hidden onchange="brLogo(this)"></div>
+  </div>
   <div id="blocks"></div>
   <div class="btns"><button onclick="addBlock()">+ Блок</button></div>
   <button class="fab glass low" onclick="startEvent()" style="color:var(--red)">▶ начать</button>
@@ -205,8 +269,9 @@ audio{filter:sepia(.15)}
   <label>Аудио — имя файла в папке assets</label><input id="eAudio" placeholder="minus-let-it-be.mp3">
   <label>Заметки (капо, вступление, кто поёт)</label><input id="eNotes">
   <label>Текст с аккордами</label>
+  <div style="display:flex;justify-content:flex-end;margin-top:-30px;margin-bottom:6px"><button class="ic" style="color:var(--red);font-size:13px" onclick="autoMark()">Разметить куплеты</button></div>
   <textarea id="eText" placeholder="[Куплет]&#10;[Am]Строка текста [F]дальше&#10;[C]Ещё строка [G]"></textarea>
-  <div class="hint">Аккорд в скобках перед слогом: <b>[Am]</b>текст.<br>Строка из одного слова в скобках — заголовок: <b>[Припев]</b>.<br>Строка из аккордов: <b>[Am] [F] [C] [G]</b></div>
+  <div class="hint">Аккорд в скобках перед слогом: <b>[Am]</b>текст.<br>Строка из одного слова в скобках — заголовок: <b>[Припев]</b>.<br>Строка из аккордов: <b>[Am] [F] [C] [G]</b><br>Без разметки аппка сама найдёт припев (то, что повторяется) и куплеты. «Разметить куплеты» вставит заголовки в текст, их можно поправить.</div>
 </div>
 
 <!-- ОТКРЫТО ПО ССЫЛКЕ -->
@@ -216,6 +281,60 @@ audio{filter:sepia(.15)}
   <div id="shBody"></div>
   <div class="btns"><button onclick="saveShared()">Сохранить себе</button><button onclick="leaveShare()">Мои песни</button></div>
 </div>
+
+<!-- НАСТРОЙКИ -->
+<div id="vSet" class="view">
+  <div class="bar"><button onclick="go('vLib')">←</button><span class="sp"></span><button class="on-b" onclick="saveSettings()">Сохранить</button></div>
+  <h1 style="margin:6px 0 4px">Настройки</h1>
+  <label>Ключ сервера (автосохранение и эфир)</label>
+  <input id="stKey" placeholder="ключ из консоли сервера" autocomplete="off">
+  <div class="hint" id="stPing"></div>
+  <label>Финальный экран: главный текст</label>
+  <input id="stFText" placeholder="Спасибо, что пели вместе!">
+  <label>Подпись артиста</label>
+  <input id="stFArtist" placeholder="RAIM TRIGER">
+  <label>Ссылки (каждая с новой строки: название | адрес). Первая будет главной кнопкой</label>
+  <textarea id="stFLinks" style="min-height:22vh" placeholder="Заказать выступление | https://t.me/...&#10;Яндекс Музыка | https://music.yandex.ru/...&#10;VK | https://vk.com/raimtrigeroff"></textarea>
+</div>
+
+<!-- QR -->
+<div id="mQR" class="modal" onclick="if(event.target===this)this.classList.remove('on')"><div class="box">
+  <h3 id="qrTitle">Сетлист для гостей</h3><div class="mute" style="font-size:13px">Наведите камеру, тексты откроются на телефоне</div>
+  <div id="qrBox"></div><div class="qlink" id="qrLink"></div>
+  <div class="btns" style="margin:0"><button onclick="copyGuest()">Скопировать</button><button onclick="window.open($('qrLink').textContent)">Открыть</button></div>
+  <div id="qrWarn"></div>
+</div></div>
+
+<!-- ГОСТИ: список -->
+<div id="vGuest" class="view">
+  <div class="gtop"><img id="gLogo" alt=""><div class="gbrand" id="gBrand"></div><button class="gth" onclick="gTheme()" aria-label="Тема">◐</button></div>
+  <div class="ghero"><b id="gName"></b><span id="gDate"></span></div>
+  <div id="gNowCard"></div>
+  <div id="gList"><div class="empty">Загружаю сетлист…</div></div>
+  <div class="gfoot" id="gFoot"></div>
+</div>
+<!-- ГОСТИ: песня -->
+<div id="vGSong" class="view">
+  <div class="sbar"><div class="srow">
+    <button class="bigb" onclick="gBack()" aria-label="Список"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="stit" id="gsMini"></div>
+    <button class="bigb" onclick="gfs(-1)" style="font-size:15px">A−</button><button class="bigb" onclick="gfs(1)" style="font-size:15px">A+</button>
+  </div></div>
+  <div id="gsPos" class="gh" style="border:none;padding-top:4px"></div>
+  <div id="gsTitle" style="font-family:var(--serif);font-size:34px;font-weight:600;line-height:1.1"></div>
+  <div id="gsMeta" class="mute" style="margin:6px 0 18px"></div>
+  <div id="gsBody"></div>
+  <div class="nav"><button id="gPrev" onclick="gStep(-1)">←</button><button id="gNext" onclick="gStep(1)">→</button></div>
+</div>
+<!-- ГОСТИ: финал -->
+<div id="vGFinal" class="view"><div class="gfin">
+  <div class="big">♥</div><p id="gfText"></p><div class="mute" id="gfArtist" style="font-family:var(--serif);font-size:18px"></div>
+  <div class="glinks" id="gfLinks"></div>
+  <div class="lbl" style="text-align:left">Плейлист вечера</div><div class="gpl" id="gfList"></div>
+  <div class="btns"><button onclick="go('vGuest')">Тексты песен</button></div>
+</div></div>
+<div id="gPill" class="gpill" onclick="gFollow()"></div>
+<div id="gToast" class="gtoast"></div>
 
 <nav id="tabbar" class="tabbar glass">
   <button data-v="vLib" onclick="go('vLib')"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Песни</button>
@@ -241,13 +360,17 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sk=s=>(s.artist+'|'+s.title).toLowerCase().trim();
 
+const API=lsGet('setlist_api')||'https://app.ludusedits.ru/setlist-api';
+const GUEST=new URLSearchParams(location.search).get('e');
 let songs=[],events=[];
 try{songs=JSON.parse(lsGet(LS))||[]}catch(e){}
 try{events=JSON.parse(lsGet(LSE))||[]}catch(e){}
-if(lsGet('setlist_seed')!=='1'){const have=new Set(songs.map(sk));SEED.forEach(s=>{if(!have.has(sk(s)))songs.push(s)});lsSet('setlist_seed','1')}
+if(!GUEST&&lsGet('setlist_seed')!=='1'){const have=new Set(songs.map(sk));SEED.forEach(s=>{if(!have.has(sk(s)))songs.push(s)});lsSet('setlist_seed','1')}
 songs.forEach(s=>{if(!s.id)s.id=uid()});
-function save(){lsSet(LS,JSON.stringify(songs));lsSet(LSE,JSON.stringify(events))}
-save();
+let settings={};try{settings=JSON.parse(lsGet('setlist_settings'))||{}}catch(e){}
+function persist(){lsSet(LS,JSON.stringify(songs));lsSet(LSE,JSON.stringify(events));lsSet('setlist_settings',JSON.stringify(settings))}
+function save(){persist();lsSet('setlist_upd',String(Date.now()));schedPush()}
+if(!GUEST)persist();
 
 const byId=id=>songs.find(s=>s.id===id);
 const sorted=()=>songs.slice().sort((a,b)=>(a.artist+a.title).localeCompare(b.artist+b.title,'ru'));
@@ -261,6 +384,8 @@ function go(v){
   if(v==='vLib')renderLib();
   if(v==='vEvents')renderEvents();
   if(v==='vEvent')renderEvent();
+  if(v==='vLib')syncLabel();
+  if(GUEST)gPillUpdate();
 }
 function row(s,i,extra,cls){
   return`<div class="song ${cls||''}">${i!=null?`<span class="n">${i}</span>`:''}
@@ -298,6 +423,9 @@ function renderEvent(){
   const e=getEv();if(!e)return go('vEvents');
   const c=evCount(e);$('evN').textContent=pad(c);$('evSub').textContent=plural(c)+' · '+e.blocks.length+' бл.';
   $('evName').value=e.name;$('evDate').value=e.date||'';
+  const br=e.brand||{};$('brTitle').value=br.title||'';$('brColor').value=br.color||'#a8231f';
+  $('brLogo').style.display=br.logo?'':'none';if(br.logo)$('brLogo').src=br.logo;$('brDel').style.display=br.logo?'':'none';
+  $('bLive').classList.toggle('live-on',liveEv===e.id);$('bLive').textContent=liveEv===e.id?'● Эфир':'Эфир';
   let n=0;
   $('blocks').innerHTML=e.blocks.map((b,bi)=>`<div class="blk glass">
     <div class="blk-h"><input value="${esc(b.name)}" oninput="blkSet(${bi},this.value)">
@@ -319,7 +447,7 @@ function mvSong(bi,si,d){const e=getEv(),b=e.blocks[bi].songs,j=si+d;
   save();renderEvent()}
 function rmSong(bi,si){getEv().blocks[bi].songs.splice(si,1);save();renderEvent()}
 function delEvent(){if(!confirm('Удалить выступление?'))return;events=events.filter(e=>e.id!==curEv);save();go('vEvents')}
-function startEvent(){const sq=seqOf(curEv);if(!sq.length)return alert('Добавь песни в блоки');openSong(sq[0].id,curEv)}
+function startEvent(){const sq=seqOf(curEv);if(!sq.length)return alert('Добавь песни в блоки');if(key()&&liveEv!==curEv){liveEv=curEv;pushNow()}openSong(sq[0].id,curEv)}
 
 /* выбор песен */
 let pkBlock=null;
@@ -346,8 +474,150 @@ function note(n,d){n=FL[n]||n;const i=SH.indexOf(n);return i<0?n:SH[((i+d)%12+12
 function trChord(c,d){if(!d)return c;return c.replace(/^([A-H][#b]?)([^/]*)(?:\/([A-H][#b]?))?$/,(m,r,q,b)=>note(r,d)+q+(b?'/'+note(b,d):''))}
 const isChord=s=>/^[A-H][#b]?(m|maj|min|dim|aug|sus|add|M)?[0-9]*(\([^)]*\))?[^\s]*$/.test(s);
 
+/* ---- АВТОРАЗМЕТКА: куплет / припев / предприпев / бридж ---- */
+const SEC_RE=/^\[([^\]]+)\]$/;
+const CHORD_RE=/^[A-H][#b]?(m|maj|min|dim|aug|sus|add|M)?[0-9]*(\([^)]*\))?[^\s]*$/;
+const isHead=l=>{const t=l.trim(),m=t.match(SEC_RE);return !!(m&&!CHORD_RE.test(m[1]))};
+const isPlainHead=l=>/^(припев|куплет|бридж|предприпев|chorus|verse|bridge|pre-?chorus)\s*\d*\s*:?\s*(x\s?\d)?$/i.test(l.trim());
+const normL=l=>l.replace(/\[[^\]]*\]/g,'').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}\s]/gu,'').replace(/\s+/g,' ').trim();
+function lsim(a,b){
+  if(!a||!b)return false;if(a===b)return true;
+  const s=a.length<b.length?a:b,l=a.length<b.length?b:a;
+  if(s.length>=12&&l.startsWith(s))return true;
+  const wa=new Set(a.split(' ')),wb=new Set(b.split(' '));let n=0;wa.forEach(w=>{if(wb.has(w))n++});
+  return n/Math.max(wa.size,wb.size)>=.75;
+}
+function ssim1(A,B){let n=0;A.forEach(a=>{if(B.some(b=>lsim(a,b)))n++});return n/Math.max(A.length,B.length)}
+const ssim=(A,B)=>Math.min(ssim1(A,B),ssim1(B,A));
+const isChoName=n=>/припев|chorus/i.test(n);
+
+/* пустые «[Припев]» без текста — подставляем текст первого припева */
+function expandMarkers(text){
+  const L=text.split('\n');const out=[];let body={};let i=0;
+  const sec=[];// [{name,start,lines}]
+  let cur=null;
+  L.forEach(l=>{if(isHead(l)||isPlainHead(l)){cur={h:l,name:l.trim().replace(/^\[|\]$/g,'').replace(/:$/,''),lines:[]};sec.push(cur)}else if(cur)cur.lines.push(l);else{(sec.pre=sec.pre||[]).push(l)}});
+  const key=n=>n.toLowerCase().replace(/[:\s\d]+$/,'').replace(/\s*x\s?\d$/,'').trim();
+  sec.forEach(s=>{const has=s.lines.some(l=>l.trim());if(has&&!body[key(s.name)])body[key(s.name)]=s.lines.filter((l,j,a)=>{/* обрезаем хвост пустых */return true})});
+  (sec.pre||[]).forEach(l=>out.push(l));
+  sec.forEach(s=>{
+    out.push(isPlainHead(s.h)?'['+s.name+']':s.h);
+    const has=s.lines.some(l=>l.trim()),b=body[key(s.name)];
+    if(!has&&b&&isChoName(s.name)){const bb=b.slice();while(bb.length&&!bb[bb.length-1].trim())bb.pop();out.push(...bb,'')}
+    else out.push(...s.lines);
+  });
+  return out.join('\n');
+}
+
+function autoStruct(text){
+  if(!text||!text.trim())return text||'';
+  const lines=text.replace(/\r/g,'').split('\n');
+  if(lines.some(isHead))return expandMarkers(text.replace(/\r/g,''));
+  if(lines.some(isPlainHead)){ /* «Припев:» обычной строкой: остальные строфы считаем куплетами */
+    const st=[];let c=[];lines.forEach(l=>{if(l.trim())c.push(l);else if(c.length){st.push(c);c=[]}});if(c.length)st.push(c);
+    let v=0;const cho=st.filter(s=>isPlainHead(s[0])).map(s=>s.slice(1).map(normL));
+    const out=st.map(s=>{if(!isPlainHead(s[0])&&cho.some(c=>ssim(s.map(normL),c)>=.6))s=['Припев:',...s];
+      if(isPlainHead(s[0])){const n=s[0].trim().replace(/:.*$/,'').replace(/\s*x\s?\d$/i,'');return['['+n.charAt(0).toUpperCase()+n.slice(1)+']',...s.slice(1).map(l=>l.trim())].join('\n')}
+      return'[Куплет '+(++v)+']\n'+s.join('\n')});
+    return expandMarkers(out.join('\n\n'));
+  }
+  while(lines.length&&!lines[0].trim())lines.shift();
+  while(lines.length&&!lines[lines.length-1].trim())lines.pop();
+  let st=[];let c=[];
+  lines.forEach(l=>{if(l.trim())c.push(l);else if(c.length){st.push(c);c=[]}});if(c.length)st.push(c);
+  const avg=lines.filter(l=>l.trim()).length/st.length;
+  let labels=st.length>=2&&avg<=10?stanzaMode(st):null;
+  if(!labels){const r=lineMode(lines.filter(l=>l.trim()));if(!r)return text;st=r.st;labels=r.labels}
+  return st.map((s,i)=>(labels[i]==='Припев'&&labels[i-1]==='Припев'?'':'['+labels[i]+']\n')+s.join('\n')).join('\n\n');
+}
+
+function stanzaMode(st){
+  const N=st.map(s=>s.map(normL));
+  /* куплет+припев слиплись без пустой строки: отрезаем хвост, если он совпадает с другой строфой */
+  for(let pass=0;pass<2;pass++){
+    for(let i=0;i<st.length;i++){
+      if(st[i].length<4)continue;
+      for(let j=0;j<st.length;j++){if(j===i||N[j].length<2||N[j].length>=N[i].length)continue;
+        const k=N[i].length-N[j].length,tail=N[i].slice(k),head=N[i].slice(0,N[j].length);
+        if(k>=2&&ssim(tail,N[j])>=.75){st.splice(i,1,st[i].slice(0,k),st[i].slice(k));N.splice(i,1,N[i].slice(0,k),N[i].slice(k));break}
+        if(k>=2&&ssim(head,N[j])>=.75){st.splice(i,1,st[i].slice(0,N[j].length),st[i].slice(N[j].length));N.splice(i,1,N[i].slice(0,N[j].length),N[i].slice(N[j].length));break}
+      }
+    }
+  }
+  const g=[];const reps=[];
+  N.forEach((s,i)=>{let k=reps.findIndex(r=>ssim(s,N[r])>=.6);if(k<0){k=reps.length;reps.push(i)}g[i]=k});
+  const cnt={};g.forEach(k=>cnt[k]=(cnt[k]||0)+1);
+  let ch=-1;Object.keys(cnt).forEach(k=>{k=+k;if(cnt[k]<2)return;
+    if(ch<0||cnt[k]>cnt[ch]||(cnt[k]===cnt[ch]&&N[reps[k]].length>N[reps[ch]].length))ch=k});
+  if(ch<0)return null;
+  const labels=[],vn={};let v=0,seenCh=0;
+  const uniqLen=st.filter((s,i)=>cnt[g[i]]===1).map(s=>s.length).sort((a,b)=>a-b);
+  const med=uniqLen.length?uniqLen[uniqLen.length>>1]:4;
+  st.forEach((s,i)=>{const k=g[i];
+    if(k===ch){labels.push('Припев');seenCh++;return}
+    if(cnt[k]>=2){
+      if(g.every((x,j)=>x!==k||g[j-1]===ch)){labels.push('Припев');return}
+      if(g.every((x,j)=>x!==k||g[j+1]===ch)){labels.push('Предприпев');return}
+      if(!seenCh){vn[k]=vn[k]||++v;labels.push('Куплет '+vn[k]);return}
+      if(vn[k]){labels.push('Куплет '+vn[k]);return}
+      labels.push('Бридж');return}
+    const last=i===st.length-1;
+    if(last&&seenCh&&s.length<=2){labels.push('Аутро');return}
+    if(seenCh>=2&&v>=2&&s.length<med&&(g[i+1]===ch||last)){labels.push('Бридж');return}
+    labels.push('Куплет '+(++v));
+  });
+  if(v===1)labels[labels.indexOf('Куплет 1')]='Куплет';
+  return labels;
+}
+
+function lineMode(L){
+  const N=L.map(normL),n=N.length;let best=null;
+  for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){let m=0;while(j+m<n&&i+m<j&&lsim(N[i+m],N[j+m]))m++;
+    if(m>=2&&(!best||m>best.m))best={i,m}}
+  if(!best)return null;
+  const T=N.slice(best.i,best.i+best.m),mark=new Array(n).fill(false);
+  for(let k=0;k<n;){let m=0;
+    /* вхождение может начинаться с любой строки шаблона (обрезанный повтор) */
+    let off=T.findIndex(t=>lsim(N[k],t));
+    if(off===0||off>0){while(k+m<n&&off+m<T.length&&lsim(N[k+m],T[off+m]))m++}
+    if(m>=2){for(let x=0;x<m;x++)mark[k+x]=true;k+=m}else k++}
+  const st=[],labels=[];let v=0;
+  for(let k=0;k<n;){const t=mark[k];let e=k;while(e<n&&mark[e]===t)e++;
+    let seg=L.slice(k,e);
+    if(t){st.push(seg);labels.push('Припев')}
+    else{ /* длинный куплет режем по 4 строки, если делится ровно */
+      const parts=seg.length>=8&&seg.length%4===0?Array.from({length:seg.length/4},(_,q)=>seg.slice(q*4,q*4+4)):[seg];
+      parts.forEach(p=>{st.push(p);labels.push('Куплет '+(++v))})}
+    k=e}
+  if(v===1)labels[labels.indexOf('Куплет 1')]='Куплет';
+  return {st,labels};
+}
+
+function lyricsHTML(text,shift,chords){
+  let cho=false,out='',gap=false;
+  for(const line of autoStruct(text||'').split('\n')){
+    const t=line.trim(),m=t.match(SEC_RE);
+    if(m&&!CHORD_RE.test(m[1])){const n=m[1].replace(/:\s*$/,'');cho=isChoName(n);out+=`<div class="sec">${esc(n)}</div>`;gap=false;continue}
+    if(!t){gap=!!out;continue}
+    if(gap){out+='<div class="sgap"></div>';gap=false}
+    const c=cho?' cho':'';
+    if(!chords){const pl=line.replace(/\[([^\]]+)\]/g,(a,b)=>CHORD_RE.test(b)?'':a).replace(/ {2,}/g,' ').trim();if(pl)out+=`<div class="pl${c}">${esc(pl)}</div>`;continue}
+    if(!/\[[^\]]+\]/.test(line)){out+=`<div class="pl${c}">${esc(line)}</div>`;continue}
+    let o='',ch='';
+    for(const p of line.split(/(\[[^\]]+\])/)){
+      const mm=p.match(/^\[([^\]]+)\]$/);
+      if(mm){if(ch)o+=seg(ch,' ');ch=trChord(mm[1],shift);continue}
+      if(p===''&&!ch)continue;
+      p.split(/(?<=\s)/).forEach((w,i)=>{o+=seg(i===0?ch:'',w)});ch='';
+    }
+    if(ch)o+=seg(ch,' ');out+=`<div class="ln${c}">${o}</div>`;
+  }
+  return out;
+}
+function autoMark(){const v=$('eText').value;const o=autoStruct(v);if(o===v)return alert(v.trim()?'Не нашёл повторов: припев не определить':'Сначала вставь текст');$('eText').value=o}
+
 /* ---- ПРОСМОТР ---- */
-function openSong(id,evId){cur=id;ctx=evId;const s=byId(id);shift=s.shift||0;go('vSong');renderSong();keepAwake()}
+function openSong(id,evId){cur=id;ctx=evId;const s=byId(id);shift=s.shift||0;if(evId&&liveEv===evId)postNow(evId,id);go('vSong');renderSong();keepAwake()}
 function back(){ctx?openEvent(ctx):go('vLib')}
 function renderSong(){
   const s=byId(cur);if(!s)return back();
@@ -363,27 +633,14 @@ function renderSong(){
   $('sKey').textContent=s.key?trChord(s.key,shift):(shift?(shift>0?'+':'')+shift:'—');
   $('sBody').style.fontSize=size+'px';
   $('sBody').classList.toggle('hide-ch',hideCh);$('bCh').classList.toggle('on-b',!hideCh);
-  $('sBody').innerHTML=(s.text||'').split('\n').map(line=>{
-    const t=line.trim(),sec=t.match(/^\[([^\]]+)\]$/);
-    if(sec&&!isChord(sec[1]))return`<div class="sec">${esc(sec[1])}</div>`;
-    if(!t)return'<div class="ln">&nbsp;</div>';
-    if(!/\[[^\]]+\]/.test(line))return`<div class="pl">${esc(line)}</div>`;
-    let out='',ch='';
-    for(const p of line.split(/(\[[^\]]+\])/)){
-      const m=p.match(/^\[([^\]]+)\]$/);
-      if(m){if(ch)out+=seg(ch,' ');ch=trChord(m[1],shift);continue}
-      if(p===''&&!ch)continue;
-      const parts=p.split(/(?<=\s)/);
-      parts.forEach((w,i)=>{out+=seg(i===0?ch:'',w)});ch='';
-    }
-    if(ch)out+=seg(ch,' ');return`<div class="ln">${out}</div>`;
-  }).join('')||'<div class="mute" style="font-size:15px">Текста пока нет — жми ✎</div>';
-  const pv=sq[pos-1],nx=sq[pos+1];
+  $('sBody').innerHTML=lyricsHTML(s.text,shift,true)||'<div class="mute" style="font-size:15px">Текста пока нет, жми ✎</div>';
+  const pv=sq[pos-1],nx=sq[pos+1],fin=!nx&&ctx&&liveEv===ctx;
+  if(ctx&&liveEv===ctx)$('sBlock').textContent='● эфир · '+$('sBlock').textContent;
   $('bPrev').textContent=pv?'← '+byId(pv.id).title:'←';$('bPrev').disabled=!pv;
-  $('bNext').textContent=nx?byId(nx.id).title+' →':'→';$('bNext').disabled=!nx;
+  $('bNext').textContent=nx?byId(nx.id).title+' →':(fin?'Финал →':'→');$('bNext').disabled=!nx&&!fin;
 }
 function seg(c,t){return`<span class="sg"><i>${esc(c)}</i><span>${esc(t)||' '}</span></span>`}
-function step(d){const sq=seqOf(ctx),p=sq.findIndex(x=>x.id===cur)+d;if(p>=0&&p<sq.length)openSong(sq[p].id,ctx)}
+function step(d){const sq=seqOf(ctx),p=sq.findIndex(x=>x.id===cur)+d;if(p>=0&&p<sq.length)openSong(sq[p].id,ctx);else if(d>0&&ctx&&liveEv===ctx)sendFinal()}
 function tr(d){shift=shift+d;if(shift>6)shift-=12;if(shift<-6)shift+=12;byId(cur).shift=shift;save();renderSong()}
 function fs(d){size=Math.max(12,Math.min(44,size+d*2));lsSet('setlist_fs',size);renderSong()}
 function toggleCh(){hideCh=!hideCh;lsSet('setlist_ch',hideCh?'1':'0');renderSong()}
@@ -409,7 +666,7 @@ function startScroll(){$('bScroll').classList.add('on');$('scr').classList.add('
 function stopScroll(){cancelAnimationFrame(scrollT);scrollT=null;const b=$('bScroll');if(!b)return;b.classList.remove('on');$('scr').classList.remove('on');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 4v13M6 12l6 6 6-6"/></svg>'}
 function spd(d){speed=Math.max(1,Math.min(10,speed+d));lsSet('setlist_speed',speed);flashSpd()}
 function flashSpd(){const b=$('sBlock');const o=b.dataset.o??b.textContent;b.dataset.o=o;b.textContent='Скорость '+speed+' / 10';clearTimeout(flashSpd.t);flashSpd.t=setTimeout(()=>{b.textContent=b.dataset.o;delete b.dataset.o},1200)}
-addEventListener('scroll',()=>{const m=$('sMini');m&&m.classList.toggle('on',scrollY>90)},{passive:true});
+addEventListener('scroll',()=>{['sMini','gsMini'].forEach(i=>{const m=$(i);m&&m.classList.toggle('on',scrollY>90)})},{passive:true});
 addEventListener('touchstart',e=>{if(scrollT&&!e.target.closest('#scr'))stopScroll()},{passive:true});
 async function keepAwake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
 function releaseLock(){try{lock&&lock.release()}catch(e){}lock=null}
@@ -480,6 +737,180 @@ function importData(inp){
   r.readAsText(f);inp.value='';
 }
 
+/* ---- СЕРВЕР: автосохранение ---- */
+const key=()=>lsGet('setlist_key')||'';
+let pushT=null,syncState='',syncAt=0,liveEv=null;
+async function api(path,opt={}){
+  const h=Object.assign({'Content-Type':'application/json'},opt.headers||{});if(key())h['X-Key']=key();
+  const r=await fetch(API+path,Object.assign({},opt,{headers:h,cache:'no-store'}));
+  if(!r.ok)throw new Error(r.status);return r.json();
+}
+function schedPush(){if(!key()||GUEST)return;clearTimeout(pushT);syncState='wait';syncLabel();pushT=setTimeout(push,1200)}
+async function push(){
+  clearTimeout(pushT);if(!key())return;
+  try{await api('/state',{method:'PUT',body:JSON.stringify({songs,events,settings,updatedAt:+lsGet('setlist_upd')||Date.now()})});syncState='ok';syncAt=Date.now()}
+  catch(e){syncState=String(e.message)==='401'?'key':'err';if(syncState==='err')pushT=setTimeout(push,15000)}
+  syncLabel();
+}
+async function pull(first){
+  try{const d=await api('/state');const loc=+lsGet('setlist_upd')||0;
+    if(d.updatedAt&&(d.updatedAt>loc||(first&&d.songs&&d.songs.length))){songs=d.songs;events=d.events;settings=d.settings||{};songs.forEach(s=>{if(!s.id)s.id=uid()});persist();lsSet('setlist_upd',String(d.updatedAt));syncState='ok';syncAt=Date.now();
+      const v=(document.querySelector('.view.on')||{}).id;if(v==='vLib')renderLib();else if(v==='vEvents')renderEvents();else if(v==='vEvent')renderEvent();else if(v==='vSong')renderSong()}
+    else await push();
+  }catch(e){syncState=String(e.message)==='401'?'key':'err'}
+  syncLabel();
+}
+function syncLabel(){
+  const el=$('syncSt');if(!el)return;el.classList.remove('err');
+  if(!key()){el.textContent='Автосохранение выключено: ⚙ → ключ сервера';return}
+  const t=syncAt?new Date(syncAt).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}):'';
+  el.textContent={ok:'Сохранено на сервере '+t,wait:'Сохраняю…',err:'Нет связи с сервером, всё есть на телефоне. Повторю сам',key:'Сервер не принял ключ: проверь в ⚙'}[syncState]||'Подключаюсь…';
+  if(syncState==='err'||syncState==='key')el.classList.add('err');
+}
+addEventListener('online',()=>{if(key()&&!GUEST)push()});
+
+/* ---- НАСТРОЙКИ ---- */
+function openSettings(){
+  const f=settings.final||{};$('stKey').value=key();$('stFText').value=f.text||'';$('stFArtist').value=f.artist||'';
+  $('stFLinks').value=(f.links||[]).map(l=>l.label+' | '+l.url).join('\n');$('stPing').textContent='';go('vSet');
+}
+async function saveSettings(){
+  const k=$('stKey').value.trim();const had=key();lsSet('setlist_key',k);
+  const fin={text:$('stFText').value.trim(),artist:$('stFArtist').value.trim(),
+    links:$('stFLinks').value.split('\n').map(l=>{const i=l.lastIndexOf('|');if(i<0)return null;const label=l.slice(0,i).trim(),url=l.slice(i+1).trim();return label&&/^https?:\/\//.test(url)?{label,url}:null}).filter(Boolean)};
+  const finSet=fin.text||fin.artist||fin.links.length;
+  if(!k||had){settings.final=fin;save()}
+  if(!k){$('stPing').textContent='Ключ пустой: данные только на этом телефоне';return}
+  $('stPing').textContent='Проверяю…';
+  try{const r=await api('/ping');if(!r.admin)throw new Error('401');$('stPing').textContent='Сервер на связи, ключ подходит';
+    if(!had){await pull(true);if(finSet){settings.final=fin;save()}}}
+  catch(e){$('stPing').textContent=String(e.message)==='401'?'Сервер отвечает, но ключ неверный':'Сервер не отвечает'}
+}
+
+/* ---- ЭФИР ---- */
+async function postNow(evId,s){if(!key())return;try{await api('/now/'+evId,{method:'POST',body:JSON.stringify({s})})}catch(e){}}
+function pushNow(){clearTimeout(pushT);push()}
+function toggleLive(){
+  if(!key())return alert('Для эфира нужен ключ сервера: ⚙ в разделе «Песни»');
+  if(liveEv===curEv){liveEv=null;postNow(curEv,'')}else{liveEv=curEv;pushNow()}
+  renderEvent();
+}
+function sendFinal(){
+  const id=ctx||curEv;if(!key())return alert('Нужен ключ сервера: ⚙ в разделе «Песни»');
+  if(!confirm('Показать гостям финальный экран?'))return;postNow(id,'__end');
+}
+
+/* ---- БРЕНДИНГ ---- */
+function brSet(k,v){const e=getEv();e.brand=Object.assign({},e.brand,{[k]:v});save()}
+function brLogo(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;const img=new Image();
+  img.onload=()=>{const m=256,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    let u=c.toDataURL('image/webp',.85);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');
+    brSet('logo',u);renderEvent();URL.revokeObjectURL(img.src)};
+  img.src=URL.createObjectURL(f);
+}
+
+/* ---- QR ---- */
+const guestUrl=id=>location.origin+location.pathname.replace(/index\.html$/,'')+'?e='+id;
+function loadQRlib(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='assets/qrcode.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function openQR(){
+  const e=getEv();const url=guestUrl(e.id);
+  $('qrTitle').textContent=e.name||'Сетлист для гостей';$('qrLink').textContent=url;
+  const w=[];if(!key())w.push('Нет ключа сервера (⚙ в «Песнях»). Без него гости не увидят сетлист.');
+  else{push();if(syncState==='err')w.push('Сервер сейчас не отвечает: гости увидят сетлист, как только он сохранится.')}
+  if(!seqOf(e.id).length)w.push('В выступлении пока нет песен.');
+  $('qrWarn').innerHTML=w.map(x=>`<div class="warn">${esc(x)}</div>`).join('');
+  try{await loadQRlib();const q=qrcode(0,'M');q.addData(url);q.make();$('qrBox').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}
+  catch(err){$('qrBox').textContent='QR не загрузился, но ссылка ниже работает'}
+  $('mQR').classList.add('on');
+}
+async function copyGuest(){const u=$('qrLink').textContent;try{await navigator.clipboard.writeText(u);alert('Ссылка скопирована')}catch(e){prompt('Скопируй ссылку:',u)}}
+
+/* ================= ГОСТИ ================= */
+let gEv=null,gNow='',gNowT=0,gCur=null,gFollowOn=true,gSize=parseInt(lsGet('g_fs'))||21;
+const gSongs=()=>gEv?gEv.blocks.flatMap(b=>b.songs.map(s=>Object.assign({block:b.name},s))):[];
+const gById=id=>gSongs().find(s=>s.id===id);
+async function initGuest(id){
+  document.body.classList.add('guest');if(lsGet('g_theme')!=='light')document.body.classList.add('dark');
+  $('tabbar').style.display='none';document.title='Тексты песен';
+  try{const c=JSON.parse(lsGet('g_ev_'+id));if(c){gEv=c}}catch(e){}
+  if(gEv){gApply();gStart()}else go('vGuest');
+  await gLoad(id,!gEv);
+  setInterval(gPoll,3000);setInterval(()=>gLoad(id,false),45000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)gPoll()});
+}
+function gStart(){const n=gEv.now||{};gNow=n.s||'';gNowT=n.t||0;
+  if(gNow==='__end')gShowFinal();else if(gNow&&gById(gNow))gOpen(gNow,true);else go('vGuest')}
+async function gLoad(id,first){
+  try{const r=await fetch(API+'/e/'+encodeURIComponent(id),{cache:'no-store'});
+    if(r.status===404){if(!gEv)$('gList').innerHTML='<div class="empty">Сетлист не найден. Проверь ссылку</div>';return}
+    if(!r.ok)throw 0;const d=await r.json();gEv=d;lsSet('g_ev_'+id,JSON.stringify(d));gApply();
+    if(first)gStart();else if(d.now)gSetNow(d.now.s||'',d.now.t||0);
+    if($('vGSong').classList.contains('on'))gRenderSong();
+  }catch(e){if(!gEv)$('gList').innerHTML='<div class="empty">Нет интернета. Обнови страницу, когда появится связь</div>'}
+}
+async function gPoll(){if(document.hidden||!gEv)return;
+  try{const r=await fetch(API+'/now/'+encodeURIComponent(gEv.id),{cache:'no-store'});if(!r.ok)return;const d=await r.json();gSetNow(d.s||'',d.t||0)}catch(e){}}
+function gSetNow(s,t){
+  if(t&&t<gNowT)return;if(t)gNowT=t;if(s===gNow)return;gNow=s;
+  if(s==='__end'){gShowFinal();return}
+  if($('vGFinal').classList.contains('on')&&s)gFollowOn=true;
+  gRenderList();
+  const x=gById(s);
+  if(x&&gFollowOn){if(gCur!==s){gOpen(s,true);gToast('Сейчас: '+x.title)}}
+  gPillUpdate();
+}
+function gApply(){
+  const b=gEv.brand||{},r=document.documentElement.style;
+  if(b.color){r.setProperty('--red',b.color);r.setProperty('--ch',b.color)}
+  $('gLogo').style.display=b.logo?'block':'none';if(b.logo)$('gLogo').src=b.logo;
+  $('gBrand').textContent=b.title||'';$('gName').textContent=gEv.name||'Сетлист';
+  $('gDate').textContent=gEv.date?new Date(gEv.date+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'long'}):'';
+  const f=gEv.final||{};$('gFoot').textContent=f.artist?'Поёт '+f.artist:'';
+  gRenderList();
+}
+function gRenderList(){
+  if(!gEv)return;const x=gById(gNow);
+  $('gNowCard').innerHTML=x?`<div class="gnow" onclick="gFollow()"><span class="dot"></span><div class="t"><small>Сейчас поём</small><b>${esc(x.title)}</b></div><span class="ar">→</span></div>`:'';
+  let n=0;const multi=gEv.blocks.length>1;
+  $('gList').innerHTML=gEv.blocks.map(b=>(multi||b.name?`<div class="lbl">${esc(b.name)}</div>`:'')+b.songs.map(s=>{n++;
+    return row(s,n,{click:`gOpen('${s.id}')`},s.id===gNow?'now':'')}).join('')).join('')||'<div class="empty">Песен пока нет</div>';
+}
+function gOpen(id,auto){
+  if(!gById(id))return;gCur=id;if(!auto)gFollowOn=(id===gNow);
+  go('vGSong');gRenderSong();keepAwake();
+}
+function gRenderSong(){
+  const s=gById(gCur);if(!s)return gBack();const all=gSongs(),p=all.findIndex(x=>x.id===gCur);
+  $('gsPos').innerHTML=(s.id===gNow?'<span class="dot" style="display:inline-block;margin-right:8px;vertical-align:1px"></span>Сейчас поём · ':'')+esc(s.block)+' · '+(p+1)+'/'+all.length;
+  $('gsTitle').textContent=s.title;$('gsMini').textContent=s.title;$('gsMeta').textContent=s.artist||'';
+  $('gsBody').style.fontSize=gSize+'px';
+  $('gsBody').innerHTML=lyricsHTML(s.text,0,false)||'<div class="mute">Текст скоро появится</div>';
+  const pv=all[p-1],nx=all[p+1];
+  $('gPrev').textContent=pv?'← '+pv.title:'←';$('gPrev').disabled=!pv;
+  $('gNext').textContent=nx?nx.title+' →':'→';$('gNext').disabled=!nx;
+  gPillUpdate();
+}
+function gStep(d){const all=gSongs(),p=all.findIndex(x=>x.id===gCur)+d;if(all[p])gOpen(all[p].id)}
+function gBack(){go('vGuest');gRenderList()}
+function gFollow(){gFollowOn=true;if(gById(gNow))gOpen(gNow,true)}
+function gfs(d){gSize=Math.max(14,Math.min(40,gSize+d*2));lsSet('g_fs',gSize);$('gsBody').style.fontSize=gSize+'px'}
+function gTheme(){const d=document.body.classList.toggle('dark');lsSet('g_theme',d?'dark':'light')}
+function gPillUpdate(){
+  const el=$('gPill');if(!el)return;const x=gById(gNow);
+  const show=x&&$('vGSong').classList.contains('on')&&gCur!==gNow;
+  el.classList.toggle('on',!!show);if(show)el.innerHTML=`<span class="dot"></span>Сейчас поём: ${esc(x.title)} →`;
+}
+function gToast(t){const el=$('gToast');el.textContent=t;el.classList.add('on');clearTimeout(gToast.t);gToast.t=setTimeout(()=>el.classList.remove('on'),2600)}
+function gShowFinal(){
+  const f=gEv.final||{};$('gfText').textContent=f.text||'Спасибо, что пели вместе!';$('gfArtist').textContent=f.artist||'';
+  $('gfLinks').innerHTML=(f.links||[]).map((l,i)=>`<a class="${i?'':'main'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('');
+  let n=0;$('gfList').innerHTML=gSongs().map(s=>{n++;const q=encodeURIComponent((s.artist?s.artist+' ':'')+s.title);
+    return`<a href="https://music.yandex.ru/search?text=${q}" target="_blank" rel="noopener">${row(s,n,{click:''})}</a>`}).join('');
+  gFollowOn=true;go('vGFinal');
+}
+
 /* ---- ОБЩАЯ БАЗА ИЗ assets/setlist.json ---- */
 function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h+':'+s.length}
 async function syncRemote(){
@@ -496,8 +927,9 @@ async function syncRemote(){
     const v=(document.querySelector('.view.on')||{}).id;if(v==='vSong')renderSong();else if(v==='vLib')renderLib();else if(v==='vEvents')renderEvents();else if(v==='vEvent')renderEvent();
   }catch(e){}
 }
-if(!checkHash())go('vLib');
-syncRemote();
+if(GUEST)initGuest(GUEST);
+else{if(!checkHash())go('vLib');if(key())pull();else syncRemote()}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
