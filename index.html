@@ -787,11 +787,25 @@ function openSettings(){
   const f=settings.final||{};$('stKey').value=key();$('stFText').value=f.text||'';$('stFArtist').value=f.artist||'';
   $('stFLinks').value=(f.links||[]).map(l=>l.label+' | '+l.url).join('\n');$('stPing').textContent='';go('vSet');
 }
+/* ссылки: «Название | адрес», «Название адрес», «@ник», адрес без https */
+function normUrl(u){u=u.trim().replace(/[),.;]+$/,'');if(/^@\w/.test(u))return'https://t.me/'+u.slice(1);if(/^\+?\d[\d\s()-]{8,}$/.test(u))return'tel:'+u.replace(/[^\d+]/g,'');if(!/^(https?:|tel:|mailto:)/i.test(u))u='https://'+u;return u}
+function parseLinks(t){
+  return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    let label,url;const i=l.lastIndexOf('|');
+    if(i>=0){label=l.slice(0,i).trim();url=l.slice(i+1).trim()}
+    else{const m=l.match(/^(.*?)[\s:—–-]*((?:https?:\/\/|@|\+?\d[\d\s()-]{8,}$)\S*.*|[\w.-]+\.[a-zа-я]{2,}\S*)$/i);if(m){label=m[1].trim();url=m[2].trim()}}
+    if(!url)return null;url=normUrl(url);
+    if(!label)label=url.replace(/^(https?:\/\/|tel:)/,'').replace(/\/$/,'');
+    return{label,url}}).filter(Boolean);
+}
 async function saveSettings(){
   const k=$('stKey').value.trim();const had=key();lsSet('setlist_key',k);
   const fin={text:$('stFText').value.trim(),artist:$('stFArtist').value.trim(),
-    links:$('stFLinks').value.split('\n').map(l=>{const i=l.lastIndexOf('|');if(i<0)return null;const label=l.slice(0,i).trim(),url=l.slice(i+1).trim();return label&&/^https?:\/\//.test(url)?{label,url}:null}).filter(Boolean)};
+    links:parseLinks($('stFLinks').value)};
   const finSet=fin.text||fin.artist||fin.links.length;
+  const lost=$('stFLinks').value.split('\n').filter(l=>l.trim()).length-fin.links.length;
+  $('stFLinks').value=fin.links.map(l=>l.label+' | '+l.url).join('\n');
+  if(lost>0)setTimeout(()=>alert('Не понял '+lost+' строк(и) в ссылках. Формат: Название | адрес'),50);
   if(!k||had){settings.final=fin;save()}
   if(!k){$('stPing').textContent='Ключ пустой: данные только на этом телефоне';return}
   $('stPing').textContent='Проверяю…';
