@@ -211,6 +211,16 @@ body.tvmode .view{max-width:none;padding:0}
 .tvnow{margin-top:5vh;font-size:2.2vh;letter-spacing:.3vh;text-transform:uppercase;color:var(--mute);min-height:9vh}
 .tvnow b{display:block;font-family:var(--serif);text-transform:none;letter-spacing:0;font-size:5vh;color:var(--fg);margin-top:1vh;font-weight:600}
 .tvnow .dot{display:inline-block;margin-right:1.2vh;vertical-align:.2vh}
+.tv,.tvfin{transition:opacity .6s}
+body.tvend .tv{display:none}
+.tvfin{display:none;height:100vh;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vh 6vw}
+body.tvend .tvfin{display:flex;animation:tvin .8s ease}
+@keyframes tvin{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.tvlogo{width:min(60vw,90vh);margin:0 auto 5vh}
+.tvft{font-family:var(--serif);font-weight:600;font-size:7vh;line-height:1.1;white-space:pre-wrap}
+.tvfl{display:flex;align-items:center;gap:3vh;margin-top:6vh;text-align:left}
+.tvfl .q{background:#fff;border-radius:2vh;padding:1.6vh}.tvfl svg{display:block;width:20vh;height:auto}
+.tvfl b{display:block;font-size:3.6vh;font-weight:500;max-width:40vw}.tvfl span{color:var(--mute);font-size:2.4vh}
 .tvu{margin-top:4vh;font-size:2.4vh;color:var(--mute);word-break:break-all}
 @media (orientation:portrait){.tv{flex-direction:column;text-align:center;gap:4vh}.tvq svg{width:min(60vw,50vh)}.tvi{max-width:90vw}.tvi img{margin:0 auto 3vh}}
 .gpl a{color:inherit;text-decoration:none}
@@ -367,6 +377,11 @@ body.tvmode .view{max-width:none;padding:0}
       <div class="tvs">Наведите камеру телефона на QR-код, и тексты песен откроются у вас на экране</div>
       <div class="tvu" id="tvUrl"></div>
     </div>
+  </div>
+  <div class="tvfin" id="tvFin">
+    <div class="glogo tvlogo" role="img" aria-label="RAIM TRIGER"></div>
+    <div class="tvft" id="tvFText"></div>
+    <div class="tvfl" id="tvFLink"></div>
   </div>
 </div>
 
@@ -1091,8 +1106,18 @@ async function initTV(id){/* постоянный QR, без лишнего */
     const b=tvEv.brand||{};$('tvBrand').textContent=[b.title,tvEv.name].filter(Boolean).join(' · ');
     $('tvLogo').style.display=b.logo?'block':'none';if(b.logo){$('tvLogo').src=b.logo;$('tvLogo').className=b.logoMono?(b.logoTone==='dark'?'dk':''):''}
     }catch(e){}};
-  await load();setInterval(load,300000);keepAwake();
+  const poll=async()=>{if(document.hidden)return;try{const r=await fetch(API+'/now/'+encodeURIComponent(id),{cache:'no-store'});if(r.ok)tvEnd(String((await r.json()).s||'')==='__end')}catch(e){}};
+  await load();if(tvEv&&tvEv.now)tvEnd(tvEv.now.s==='__end');setInterval(poll,4000);setInterval(load,300000);keepAwake();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
+}
+/* финал: лого артиста, спасибо и QR на первую ссылку (обычно «Заказать выступление») */
+function tvEnd(on){
+  if(on===document.body.classList.contains('tvend'))return;
+  if(on){const f=(tvEv&&tvEv.final)||{};$('tvFText').textContent=f.text||'Спасибо, что пели вместе!';
+    const l=(f.links||[])[0];$('tvFLink').innerHTML='';
+    if(l&&window.qrcode){const q=qrcode(0,'M');q.addData(l.url);q.make();
+      $('tvFLink').innerHTML=`<div class="q">${q.createSvgTag({cellSize:8,margin:1,scalable:true})}</div><div><b>${esc(l.label)}</b><span>Наведите камеру</span></div>`}}
+  document.body.classList.toggle('tvend',on);
 }
 function tvShow(s){
   const id=String(s||'').split('#')[0];
