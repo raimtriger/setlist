@@ -360,7 +360,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sk=s=>(s.artist+'|'+s.title).toLowerCase().trim();
 
-const API=lsGet('setlist_api')||'https://app.ludusedits.ru/setlist-api';
+const API=lsGet('setlist_api')||'https://api.duddl.ru/setlist-api';
 const GUEST=new URLSearchParams(location.search).get('e');
 let songs=[],events=[];
 try{songs=JSON.parse(lsGet(LS))||[]}catch(e){}
