@@ -203,6 +203,15 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
 .glinks a{display:block;padding:15px;border-radius:16px;border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:500}
 .glinks a.main{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .gpl{text-align:left}
+.pkf{display:flex;gap:8px;margin:12px 0 4px}.pkf button{padding:9px 16px}
+.pkrow{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;-webkit-user-select:none;user-select:none}
+.pkrow .t{flex:1;min-width:0}.pkrow b{display:block;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.2}.pkrow small{color:var(--mute);font-size:13px}
+.pkc{flex:none;width:28px;height:28px;border-radius:9px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;transition:background .15s}
+.pkrow.on .pkc{background:var(--fg);border-color:var(--fg)}.pkrow.on .pkc::after{content:'';width:12px;height:7px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:rotate(-45deg) translate(1px,-1px)}
+.pkbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 28px),560px);display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-radius:18px;background:var(--fg);color:var(--bg);font-weight:500;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#pkSt{opacity:.7;font-size:13px;font-weight:400}
+.pklogo{height:40px;width:auto;max-width:140px;object-fit:contain;display:none}
+.pkpick{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--line);color:var(--fg);line-height:1.5}
 .gtips{margin:6px 0 22px;text-align:left}
 .tipb{display:block;text-align:center;padding:15px;border-radius:16px;border:1.5px solid var(--fg);color:var(--fg);text-decoration:none;font-weight:600;margin-top:12px}
 .tipn{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 10px 10px 16px;border:1px solid var(--line);border-radius:16px}
@@ -287,6 +296,12 @@ body.tvend .tvfin{display:flex;animation:tvin .8s ease}
     <div class="hint" style="margin-top:0">Зал видит свои строки зелёным, твои красным, а у тебя наоборот. По умолчанию припев поёт зал, остальное ты. Тапни по подписи части в песне, чтобы сменить: Я, Зал, Вместе. В эфире тапни по части, и она подсветится у гостей. Строка с <b>&gt;</b> в начале достаётся залу.</div></div>
 
   </div>
+  <div class="brand glass">
+    <div class="lbl" style="border:none;padding-bottom:2px">Выбор песен заказчиком</div>
+    <div class="hint" style="margin-top:4px">Заказчик открывает ссылку, отмечает песни из твоего репертуара и пишет пожелания. Выбор сохраняется сам, а сюда приходит список.</div>
+    <button class="on-b" style="width:100%;padding:13px;margin-top:10px" onclick="sharePick()">Отправить заказчику ссылку на выбор</button>
+    <div id="pkBox" class="hint"></div>
+  </div>
   <div id="blocks"></div>
   <div class="btns"><button onclick="addBlock()">+ Блок</button></div>
   <button class="fab glass low" onclick="startEvent()" style="color:var(--red)">▶ начать</button>
@@ -351,6 +366,22 @@ body.tvend .tvfin{display:flex;animation:tvin .8s ease}
   <div class="hero"><div class="big" id="shN">00</div><div class="sub" id="shTitle"></div><div class="sub2" id="shDate"></div></div>
   <div id="shBody"></div>
   <div class="btns"><button onclick="saveShared()">Сохранить себе</button><button onclick="leaveShare()">Мои песни</button></div>
+</div>
+
+<!-- ВЫБОР ПЕСЕН ЗАКАЗЧИКОМ -->
+<div id="vPick" class="view">
+  <div class="gtop"><img id="pkLogo" alt="" class="pklogo"><div class="gbrand" id="pkBrand"></div></div>
+  <div class="ghero" style="margin-top:14px"><b>Выберите песни</b><span id="pkSub">для вашего вечера</span></div>
+  <div class="mute" style="line-height:1.5;margin-bottom:14px">Отметьте песни, которые хотите услышать. Выбор сохраняется сам, к ссылке можно вернуться и поправить.</div>
+  <input class="search" id="pkQ" type="search" placeholder="Поиск песни или артиста" oninput="renderPick()">
+  <div class="pkf"><button id="pkAll" class="on-b" onclick="pkFilter(0)">Все</button><button id="pkSel" onclick="pkFilter(1)">Выбранные</button></div>
+  <div id="pkList"></div>
+  <label>Пожелания артисту</label>
+  <textarea id="pkNote" style="min-height:110px" placeholder="Например: первый танец под эту песню, без грустных в начале" oninput="pkSave()"></textarea>
+  <label>Ваше имя или компания</label>
+  <input id="pkName" placeholder="Анна, ООО «Ромашка»" oninput="pkSave()">
+  <div style="height:90px"></div>
+  <div class="pkbar"><span id="pkCnt">Ничего не выбрано</span><span id="pkSt"></span></div>
 </div>
 
 <!-- ВХОД -->
@@ -475,8 +506,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sk=s=>(s.artist+'|'+s.title).toLowerCase().trim();
 
 const API=lsGet('setlist_api')||'https://api.duddl.ru/setlist-api';
-const GUEST=new URLSearchParams(location.search).get('e')||new URLSearchParams(location.search).get('tv');
+const GUEST=new URLSearchParams(location.search).get('e')||new URLSearchParams(location.search).get('tv')||new URLSearchParams(location.search).get('pick');
 const TVMODE=!!new URLSearchParams(location.search).get('tv');
+const PICK=new URLSearchParams(location.search).get('pick');
 let songs=[],events=[];
 try{songs=JSON.parse(lsGet(LS))||[]}catch(e){}
 try{events=JSON.parse(lsGet(LSE))||[]}catch(e){}
@@ -577,7 +609,7 @@ function evSet(k,v){getEv()[k]=v;save()}
 function renderEvent(){
   const e=getEv();if(!e)return go('vEvents');
   const c=evCount(e);$('evN').textContent=pad(c);$('evSub').textContent=plural(c)+' · '+e.blocks.length+' бл.';
-  $('evName').value=e.name;$('evDate').value=e.date||'';
+  $('evName').value=e.name;$('evDate').value=e.date||'';loadPick(e.id);
   const br=e.brand||{};$('brTitle').value=br.title||'';$('brDuet').textContent=br.duet?'Вкл':'Выкл';$('brDuet').classList.toggle('on-b',!!br.duet);const cc=(br.color||'#a8231f').toLowerCase();
   const isMono=cc==='mono';
   $('brSw').innerHTML=`<button class="swp${br.colorFrom==='logo'&&!isMono?' on':''}" onclick="colorFromLogo()">Из логотипа</button><button class="swp${isMono?' on':''}" onclick="brSet('color','mono');brSet('colorFrom','');renderEvent()">ЧБ</button><span style="flex-basis:100%;height:0"></span>`+SWATCH.map(c=>`<button style="background:${c}" class="${c===cc?'on':''}" onclick="brSet('color','${c}');brSet('colorFrom','');renderEvent()" aria-label="${c}"></button>`).join('')+`<input id="brHex" value="${esc(cc)}" maxlength="7" placeholder="#c8102e" onchange="if(/^#[0-9a-f]{6}$/i.test(this.value)){brSet('color',this.value.toLowerCase());brSet('colorFrom','');renderEvent()}">`;
@@ -1190,6 +1222,64 @@ async function unlock(){
 /* предпросмотр гостевой/ТВ-страницы в той же вкладке, с кнопкой назад (на айфоне из иконки иначе не выйти) */
 function preview(u){location.href=u+(u.includes('?')?'&':'?')+'pv=1'}
 if(new URLSearchParams(location.search).get('pv'))document.body.classList.add('preview');
+/* ---- ВЫБОР ПЕСЕН ЗАКАЗЧИКОМ ---- */
+const pickUrl=id=>location.origin+location.pathname.replace(/index\.html$/,'')+'?pick='+id;
+async function sharePick(){
+  const e=getEv();push();const u=pickUrl(e.id);
+  const text=`${e.name?e.name+'. ':''}Выберите песни для вашего вечера: отметьте галочками то, что хотите услышать, и напишите пожелания. Выбор сохраняется сам.`;
+  try{if(navigator.share){await navigator.share({title:'Выбор песен',text,url:u});return}}catch(err){if(err.name==='AbortError')return}
+  copyText(text+'\n'+u);
+}
+let pkData=null;
+async function loadPick(id){
+  $('pkBox').innerHTML='';
+  try{const r=await fetch(API+'/pick/'+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)return;const d=await r.json();pkData=d;
+    if(getEv().id!==id)return;
+    if(!d.songs||!d.songs.length&&!d.note){$('pkBox').innerHTML='Заказчик пока ничего не выбрал. <a href="#" onclick="event.preventDefault();preview(pickUrl(getEv().id))">Выбрать самому</a>';return}
+    const list=d.songs.map(byId).filter(Boolean),miss=d.songs.length-list.length;
+    const when=new Date(d.t).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+    $('pkBox').innerHTML=`<div class="pkpick"><b>${esc(d.name||'Заказчик')}</b> · ${list.length} ${plural(list.length)} · ${esc(when)}
+      ${list.length?'<div style="margin-top:6px">'+list.map(s=>esc(s.title)+(s.artist?' <span class="mute">('+esc(s.artist)+')</span>':'')).join(', ')+'</div>':''}
+      ${d.note?'<div style="margin-top:8px"><b>Пожелания:</b> '+esc(d.note)+'</div>':''}${miss?'<div class="mute">Не найдено в репертуаре: '+miss+'</div>':''}</div>
+      <div class="btns" style="margin-top:10px"><button onclick="preview(pickUrl(getEv().id))">Изменить выбор</button>${list.length?`<button class="on-b" onclick="importPick()">Добавить в выступление</button>`:''}</div>`;
+  }catch(e){}
+}
+function importPick(){
+  const e=getEv(),d=pkData;if(!d)return;const ids=d.songs.filter(id=>byId(id));
+  const have=new Set(e.blocks.flatMap(b=>b.songs));const add=ids.filter(id=>!have.has(id));
+  if(!add.length)return alert('Все выбранные песни уже есть в выступлении');
+  let b=e.blocks.find(x=>x.name==='Выбор заказчика');
+  if(!b){const empty=e.blocks.length===1&&!e.blocks[0].songs.length;if(empty){b=e.blocks[0];b.name='Выбор заказчика'}else{b={id:uid(),name:'Выбор заказчика',songs:[]};e.blocks.push(b)}}
+  b.songs.push(...add);save();renderEvent();alert('Добавил песен: '+add.length+'. Блок «Выбор заказчика», порядок можно поменять стрелками');
+}
+/* страница заказчика */
+let pkEv=null,pkSel=new Set(),pkOnly=0,pkT=null;
+async function initPick(id){
+  document.body.classList.add('guest');$('tabbar').style.display='none';document.title='Выбор песен';go('vPick');
+  $('pkList').innerHTML='<div class="empty">Загружаю репертуар…</div>';
+  try{const r=await fetch(API+'/rep/'+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)throw r.status;pkEv=await r.json()}
+  catch(e){$('pkList').innerHTML='<div class="empty">'+(e===404?'Ссылка не найдена':'Нет связи. Обновите страницу')+'</div>';return}
+  const b=pkEv.brand||{};$('pkBrand').textContent=b.title||'';$('pkSub').textContent=(pkEv.artist?'с '+pkEv.artist+' ':'')+(pkEv.name?'· '+pkEv.name:'');
+  if(b.logo){$('pkLogo').src=b.logo;$('pkLogo').style.display='block';$('pkLogo').className='pklogo'+(b.logoMono&&b.logoTone==='light'?' lt':'')}
+  const p=pkEv.pick||{};pkSel=new Set(p.songs||[]);$('pkNote').value=p.note||'';$('pkName').value=p.name||'';
+  renderPick();pkCount();
+}
+function pkFilter(v){pkOnly=v;$('pkAll').classList.toggle('on-b',!v);$('pkSel').classList.toggle('on-b',!!v);renderPick()}
+function renderPick(){
+  const q=($('pkQ').value||'').toLowerCase().replace(/ё/g,'е');
+  const nm=a=>(a||'').toLowerCase().replace(/ё/g,'е');
+  let list=pkEv.songs.filter(s=>(!q||nm(s.title+' '+s.artist).includes(q))&&(!pkOnly||pkSel.has(s.id)));
+  const mine=pkEv.artist?list.filter(s=>nm(s.artist)===nm(pkEv.artist)):[],other=list.filter(s=>!mine.includes(s));
+  const sort=a=>a.sort((x,y)=>(x.artist||'').localeCompare(y.artist||'','ru')||(x.title||'').localeCompare(y.title||'','ru'));
+  const rowH=s=>`<div class="pkrow${pkSel.has(s.id)?' on':''}" onclick="pkToggle('${s.id}',this)"><div class="t"><b>${esc(s.title)}</b><small>${esc(s.artist||'')}</small></div><div class="pkc"></div></div>`;
+  $('pkList').innerHTML=(mine.length?`<div class="lbl">Авторские песни ${esc(pkEv.artist)}</div>`+sort(mine).map(rowH).join(''):'')+
+    (other.length?`<div class="lbl">${mine.length?'Каверы':'Репертуар'} · ${other.length}</div>`+sort(other).map(rowH).join(''):'')||'<div class="empty">Ничего не найдено</div>';
+}
+function pkToggle(id,el){if(pkSel.has(id))pkSel.delete(id);else pkSel.add(id);el.classList.toggle('on');pkCount();pkSave()}
+function pkCount(){const n=pkSel.size;$('pkCnt').textContent=n?'Выбрано: '+n:'Ничего не выбрано'}
+function pkSave(){$('pkSt').textContent='сохраняю…';clearTimeout(pkT);pkT=setTimeout(async()=>{
+  try{const r=await fetch(API+'/pick/'+encodeURIComponent(pkEv.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({songs:[...pkSel],note:$('pkNote').value,name:$('pkName').value})});
+    $('pkSt').textContent=r.ok?'сохранено':'не сохранилось, повторю';if(!r.ok)pkT=setTimeout(pkSave,5000)}catch(e){$('pkSt').textContent='нет связи, повторю';pkT=setTimeout(pkSave,5000)}},900)}
 async function shareOrg(){
   const e=getEv(),tv=$('tvLink').textContent,g=$('qrLink').textContent;
   const text=`${e.name?e.name+'. ':''}Ссылка для экрана (телевизор или проектор): откройте её в браузере, на весь экран будет QR «Поём вместе». Гости сканируют его и видят тексты песен на телефонах.`;
@@ -1337,7 +1427,7 @@ async function syncRemote(){
     const v=(document.querySelector('.view.on')||{}).id;if(v==='vSong')renderSong();else if(v==='vLib')renderLib();else if(v==='vEvents')renderEvents();else if(v==='vEvent')renderEvent();
   }catch(e){}
 }
-if(TVMODE)initTV(GUEST);else if(GUEST)initGuest(GUEST);
+if(PICK)initPick(PICK);else if(TVMODE)initTV(GUEST);else if(GUEST)initGuest(GUEST);
 else if(!key()){$('tabbar').style.display='none';go('vLock')}
 else{stampAll(true);if(!key()&&Object.keys(dedupe()).length+migrateProg())save();if(!checkHash())go('vLib');(key()?pull():syncRemote()).then(importSongs);
   addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key())pull()})}
