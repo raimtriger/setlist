@@ -230,6 +230,11 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
 .ghbar{position:absolute;top:10px;width:44px;height:5px;border-radius:3px;background:currentColor;opacity:.25}
 .ght{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.15;margin-top:18px;max-width:420px}
 .ghs{opacity:.7;margin-top:8px;font-size:15px}.ghc{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:12px;opacity:.45}
+.dr{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;transition:transform .15s}
+.dz{min-height:8px}
+.dr.ghost{opacity:.25}
+.drfly{position:fixed;z-index:50;pointer-events:none;background:#fbf8f4;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.22);transform:scale(1.03);opacity:.97;padding:0 10px}
+body.dragging{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 .pkpick{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--line);color:var(--fg);line-height:1.5}
 .gtips{margin:6px 0 22px;text-align:left}
 .tipb{display:block;text-align:center;padding:15px;border-radius:16px;border:1.5px solid var(--fg);color:var(--fg);text-decoration:none;font-weight:600;margin-top:12px}
@@ -366,6 +371,7 @@ body.tvbrand.tvdark .tvi img{filter:brightness(0) invert(1)!important}
     <div class="livectl" id="liveCtl">
       <button onclick="liveState('__pause')">Пауза</button>
       <button onclick="liveState('__off')">Песни нет в списке</button>
+      <button onclick="openFind()" aria-label="Найти песню"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
       <button id="bFlash" onclick="sendFlash()" aria-label="Фонарики"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 6H9z"/><path d="M9 9l1 12h4l1-12"/><path d="M12 13v3"/></svg><span id="bFlashT"></span></button>
       <span class="onl" id="sOnline"></span>
     </div>
@@ -541,6 +547,10 @@ body.tvbrand.tvdark .tvi img{filter:brightness(0) invert(1)!important}
   <input id="seqQ" placeholder="Поиск" oninput="renderSeqSheet()"><div class="ls" id="seqLs"></div></div></div>
 
 <!-- ШТОРКА: выбор песен в блок -->
+<div id="shFind" class="sheet"><div class="bg" onclick="closeFind()"></div><div class="pn">
+  <div class="row" style="flex:none"><input id="fdQ" placeholder="Найти песню или артиста" oninput="renderFind()" style="flex:3" autocomplete="off"><button onclick="closeFind()" style="flex:1">Закрыть</button></div>
+  <div class="mute" style="font-size:12px;margin-top:8px">Тап по песне: она встанет следующей в сете и сразу откроется у всех гостей</div>
+  <div class="ls" id="fdLs"></div></div></div>
 <div id="shPick" class="sheet"><div class="bg" onclick="closePick()"></div><div class="pn">
   <div class="row" style="flex:none"><input id="pkQ" placeholder="Поиск" oninput="renderPick()" style="flex:3"><button onclick="closePick()" style="flex:1">Готово</button></div>
   <div class="ls" id="pkLs"></div></div></div>
@@ -675,10 +685,58 @@ function renderEvent(){
       <button class="ic" onclick="shareEvent('${b.id}')" title="Поделиться блоком">↗</button>
       <button class="ic" onclick="mvBlock(${bi},-1)">▲</button><button class="ic" onclick="mvBlock(${bi},1)">▼</button>
       <button class="ic" onclick="delBlock(${bi})">✕</button></div>
-    ${b.songs.map((id,si)=>{const s=byId(id);if(!s)return'';n++;return row(s,n,{click:`openSong('${id}','${e.id}')`,
-      tail:`<button class="ic" onclick="mvSong(${bi},${si},-1)">▲</button><button class="ic" onclick="mvSong(${bi},${si},1)">▼</button><button class="ic" onclick="rmSong(${bi},${si})">✕</button>`})}).join('')}
-    <button class="add" onclick="openPick(${bi})">+ песни</button></div>`).join('');
+    <div class="dz" data-bi="${bi}">${b.songs.map((id,si)=>{const s=byId(id);if(!s)return'';n++;return`<div class="dr" data-id="${id}">`+row(s,n,{click:`openSong('${id}','${e.id}')`,
+      tail:`<button class="ic" onclick="rmSong(${bi},${si})">✕</button>`})+'</div>'}).join('')}</div>
+    <button class="add" onclick="openPick(${bi})">+ песни</button></div>`).join('')+(evCount(e)>1?'<div class="mute" style="font-size:12px;text-align:center;margin:-4px 0 10px">Чтобы переставить песню, удерживай её и тащи</div>':'');
 }
+/* ---- ПЕРЕТАСКИВАНИЕ ПЕСЕН УДЕРЖАНИЕМ (как в галерее) + автопрокрутка у краёв ---- */
+(function(){
+  let timer=null,src=null,fly=null,dragging=false,sx=0,sy=0,py=0,offY=0,raf=0,noClick=false;
+  const pt=e=>e.touches?e.touches[0]:e;
+  function start(e){
+    const dr=e.target.closest&&e.target.closest('#blocks .dr');if(!dr||e.target.closest('button'))return;
+    const p=pt(e);sx=p.clientX;sy=p.clientY;py=sy;src=dr;
+    timer=setTimeout(()=>begin(p),e.touches?380:250);
+  }
+  function begin(p){
+    if(!src)return;dragging=true;noClick=true;const r=src.getBoundingClientRect();offY=p.clientY-r.top;
+    fly=src.cloneNode(true);fly.classList.add('drfly');fly.style.left=r.left+'px';fly.style.width=r.width+'px';fly.style.top=r.top+'px';document.body.appendChild(fly);
+    src.classList.add('ghost');document.body.classList.add('dragging');try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+    loop();
+  }
+  function move(e){
+    const p=pt(e);
+    if(!dragging){if(timer&&(Math.abs(p.clientX-sx)>8||Math.abs(p.clientY-sy)>8)){clearTimeout(timer);timer=null;src=null}return}
+    e.preventDefault();py=p.clientY;fly.style.top=(py-offY)+'px';place();
+  }
+  function place(){
+    const bar=document.querySelector('.view.on .bar'),top=bar?bar.getBoundingClientRect().bottom+8:0;
+    const x=parseFloat(fly.style.left)+20,y=Math.max(py,top);fly.style.display='none';let el=document.elementFromPoint(x,y);fly.style.display='';
+    if(!el)return;const over=el.closest('.dr'),zone=el.closest('.dz')||(el.closest('.blk')&&el.closest('.blk').querySelector('.dz'));
+    if(over&&over!==src){const r=over.getBoundingClientRect();over.parentNode.insertBefore(src,y<r.top+r.height/2?over:over.nextSibling)}
+    else if(!over&&zone&&!zone.contains(src)){zone.appendChild(src)}
+  }
+  function loop(){ /* автопрокрутка: чем ближе к краю, тем быстрее, но спокойно */
+    if(!dragging)return;const edge=110,h=innerHeight;let v=0;
+    if(py<edge)v=-Math.ceil((edge-py)/edge*11);else if(py>h-edge)v=Math.ceil((py-(h-edge))/edge*11);
+    if(v){scrollBy(0,v);place()}raf=requestAnimationFrame(loop);
+  }
+  function end(){
+    clearTimeout(timer);timer=null;cancelAnimationFrame(raf);
+    if(dragging){dragging=false;fly&&fly.remove();fly=null;src.classList.remove('ghost');document.body.classList.remove('dragging');
+      const e=getEv();document.querySelectorAll('#blocks .dz').forEach(z=>{const bi=+z.dataset.bi;if(e.blocks[bi])e.blocks[bi].songs=[...z.querySelectorAll('.dr')].map(d=>d.dataset.id)});
+      save();renderEvent()}
+    src=null;setTimeout(()=>noClick=false,50);
+  }
+  document.addEventListener('touchstart',start,{passive:true});
+  document.addEventListener('touchmove',move,{passive:false});
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+  document.addEventListener('mousedown',e=>{if(e.button===0)start(e)});
+  document.addEventListener('mousemove',e=>{if(timer||dragging)move(e)});
+  document.addEventListener('mouseup',end);
+  document.addEventListener('click',e=>{if(noClick&&e.target.closest('#blocks')){e.stopPropagation();e.preventDefault()}},true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#blocks .dr'))e.preventDefault()});
+})();
 function blkSet(bi,v){getEv().blocks[bi].name=v;save()}
 function addBlock(){const e=getEv();e.blocks.push({id:uid(),name:'Блок '+(e.blocks.length+1),songs:[]});save();renderEvent()}
 function delBlock(bi){const e=getEv();if(e.blocks[bi].songs.length&&!confirm('Удалить блок?'))return;e.blocks.splice(bi,1);save();renderEvent()}
@@ -913,6 +971,25 @@ function autoMark(){const v=$('eText').value;const o=autoStruct(v);if(o===v)retu
 
 /* ---- ПРОСМОТР ---- */
 function inEv(evId,id){const e=events.find(x=>x.id===evId);return !!e&&e.blocks.some(b=>b.songs.includes(id))}
+/* ---- ЛУПА: быстрый поиск по всем песням и мгновенно в эфир ---- */
+function openFind(){$('fdQ').value='';renderFind();$('shFind').classList.add('on');setTimeout(()=>$('fdQ').focus(),50)}
+function closeFind(){$('shFind').classList.remove('on')}
+function renderFind(){
+  const q=$('fdQ').value.trim().toLowerCase().replace(/ё/g,'е'),ev=liveEv||ctx,inE=id=>ev&&inEv(ev,id);
+  const list=sorted().filter(s=>!q||(s.title+' '+s.artist).toLowerCase().replace(/ё/g,'е').includes(q)).slice(0,q?80:200);
+  $('fdLs').innerHTML=list.map(s=>row(s,null,{click:`quickAdd('${s.id}')`,tail:isNo(s.id)?'<span class="nochip">против</span>':(inE(s.id)?'<span class="mute" style="font-size:12px">в сете</span>':'')})).join('')||'<div class="empty">Не нашёл</div>';
+}
+async function quickAdd(id){
+  const evId=liveEv||ctx;const e=events.find(x=>x.id===evId);
+  if(!e)return alert('Сначала начни эфир: «▶ начать» в выступлении');
+  if(isNo(id))return alert('Заказчик отметил эту песню как «точно не играть»');
+  closeFind();
+  if(!inEv(evId,id)){let bi=e.blocks.findIndex(b=>b.songs.includes(cur));if(bi<0){bi=e.blocks.length-1;if(bi<0){e.blocks.push({id:uid(),name:'Блок 1',songs:[]});bi=0}}
+    const b=e.blocks[bi].songs,at=b.indexOf(cur);b.splice(at<0?b.length:at+1,0,id);save();clearTimeout(pushT);await push()}
+  if(liveEv!==evId&&key())setLive(evId);
+  openSong(id,evId);
+}
+
 /* ---- ЭФИР: пауза, «песни нет в списке», фонарики, кто онлайн ---- */
 function liveState(st){const id=ctx||curEv;if(!id||!key())return;postNow(id,st);gToastA(st==='__pause'?'Гости видят: пауза':'Гости видят: песни нет в сетлисте')}
 function gToastA(t){let el=$('aToast');if(!el){el=document.createElement('div');el.id='aToast';el.className='gtoast';document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(gToastA.t);gToastA.t=setTimeout(()=>el.classList.remove('on'),2200)}
