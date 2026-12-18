@@ -1262,7 +1262,9 @@ async function initPick(id){
   catch(e){$('pkList').innerHTML='<div class="empty">'+(e===404?'Ссылка не найдена':'Нет связи. Обновите страницу')+'</div>';return}
   const b=pkEv.brand||{};$('pkBrand').textContent=b.title||'';$('pkSub').textContent=(pkEv.artist?'с '+pkEv.artist+' ':'')+(pkEv.name?'· '+pkEv.name:'');
   if(b.logo){$('pkLogo').src=b.logo;$('pkLogo').style.display='block';$('pkLogo').className='pklogo'+(b.logoMono&&b.logoTone==='light'?' lt':'')}
-  const p=pkEv.pick||{};pkSel=new Set(p.songs||[]);$('pkNote').value=p.note||'';$('pkName').value=p.name||'';
+  let p=pkEv.pick||{};if(id==='demo'){try{p=JSON.parse(lsGet('pk_demo'))||{}}catch(e){p={}}
+    const n=document.createElement('div');n.className='warn';n.style.marginBottom='12px';n.textContent='Это демо: отметки сохраняются только на вашем телефоне. В рабочей ссылке выбор сразу уходит артисту.';$('pkList').before(n)}
+  pkSel=new Set(p.songs||[]);$('pkNote').value=p.note||'';$('pkName').value=p.name||'';
   renderPick();pkCount();
 }
 function pkFilter(v){pkOnly=v;$('pkAll').classList.toggle('on-b',!v);$('pkSel').classList.toggle('on-b',!!v);renderPick()}
@@ -1278,7 +1280,9 @@ function renderPick(){
 }
 function pkToggle(id,el){if(pkSel.has(id))pkSel.delete(id);else pkSel.add(id);el.classList.toggle('on');pkCount();pkSave()}
 function pkCount(){const n=pkSel.size;$('pkCnt').textContent=n?'Выбрано: '+n:'Ничего не выбрано'}
-function pkSave(){$('pkSt').textContent='сохраняю…';clearTimeout(pkT);pkT=setTimeout(async()=>{
+function pkSave(){
+  if(pkEv&&pkEv.id==='demo'){lsSet('pk_demo',JSON.stringify({songs:[...pkSel],note:$('pkNote').value,name:$('pkName').value}));$('pkSt').textContent='сохранено';return}
+  $('pkSt').textContent='сохраняю…';clearTimeout(pkT);pkT=setTimeout(async()=>{
   try{const r=await fetch(API+'/pick/'+encodeURIComponent(pkEv.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({songs:[...pkSel],note:$('pkNote').value,name:$('pkName').value})});
     $('pkSt').textContent=r.ok?'сохранено':'не сохранилось, повторю';if(!r.ok)pkT=setTimeout(pkSave,5000)}catch(e){$('pkSt').textContent='нет связи, повторю';pkT=setTimeout(pkSave,5000)}},900)}
 async function shareOrg(){
@@ -1407,8 +1411,11 @@ async function importSongs(){
     const d=JSON.parse(txt);let n=0;
     (d.songs||[]).forEach(x=>{const ex=songs.find(s=>nT(s.title)===nT(x.title)&&sameArtist(s.artist,x.artist));
       if(ex){if(!(ex.text||'').trim()&&x.text)ex.text=x.text;return}songs.push(Object.assign({id:uid()},x));n++});
+    (d.events||[]).forEach(x=>{if(events.some(e=>e.id===x.id)||(settings.deleted||{})['e:'+x.id])return;
+      events.push({id:x.id,name:x.name,date:x.date||'',brand:x.brand||{},blocks:x.blocks.map(b=>({id:uid(),name:b.name,
+        songs:b.titles.map(t=>(songs.find(s=>nT(s.title)===nT(t))||{}).id).filter(Boolean)}))})});
     settings.imported.push(h);save();
-    const v=(document.querySelector('.view.on')||{}).id;if(v==='vLib')renderLib();
+    const v=(document.querySelector('.view.on')||{}).id;if(v==='vLib')renderLib();else if(v==='vEvents')renderEvents();
     if(n)setTimeout(()=>alert('Добавил в репертуар новых песен: '+n),300);
   }catch(e){}
 }
