@@ -203,6 +203,9 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
 .glinks a{display:block;padding:15px;border-radius:16px;border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:500}
 .glinks a.main{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .gpl{text-align:left}
+.lgw{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}
+.lgc{font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);white-space:nowrap}.lgc:empty{display:none}
+.tvlc{font-size:1.8vh;letter-spacing:.3vh;margin:-2vh 0 3vh}
 .pkf{display:flex;gap:8px;margin:12px 0 4px}.pkf button{padding:9px 16px}
 .pkrow{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;-webkit-user-select:none;user-select:none}
 .pkrow .t{flex:1;min-width:0}.pkrow b{display:block;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.2}.pkrow small{color:var(--mute);font-size:13px}
@@ -370,7 +373,7 @@ body.tvend .tvfin{display:flex;animation:tvin .8s ease}
 
 <!-- ВЫБОР ПЕСЕН ЗАКАЗЧИКОМ -->
 <div id="vPick" class="view">
-  <div class="gtop"><img id="pkLogo" alt="" class="pklogo"><div class="gbrand" id="pkBrand"></div></div>
+  <div class="gtop"><div class="lgw"><img id="pkLogo" alt="" class="pklogo"><span class="lgc" id="pkLogoCap"></span></div><div class="gbrand" id="pkBrand"></div></div>
   <div class="ghero" style="margin-top:14px"><b>Выберите песни</b><span id="pkSub">для вашего вечера</span></div>
   <div class="mute" style="line-height:1.5;margin-bottom:14px">Отметьте песни, которые хотите услышать. Выбор сохраняется сам, к ссылке можно вернуться и поправить.</div>
   <input class="search" id="pkQ" type="search" placeholder="Поиск песни или артиста" oninput="renderPick()">
@@ -434,7 +437,7 @@ body.tvend .tvfin{display:flex;animation:tvin .8s ease}
   <div class="tv">
     <div class="tvq"><div id="tvQR"></div></div>
     <div class="tvi">
-      <img id="tvLogo" alt="">
+      <img id="tvLogo" alt=""><div class="lgc tvlc" id="tvLogoCap"></div>
       <div class="tvb" id="tvBrand"></div>
       <div class="tvh">Поём вместе</div>
       <div class="tvs">Наведите камеру телефона на QR-код, и тексты песен откроются у вас на экране</div>
@@ -450,7 +453,7 @@ body.tvend .tvfin{display:flex;animation:tvin .8s ease}
 
 <!-- ГОСТИ: список -->
 <div id="vGuest" class="view">
-  <div class="gtop"><img id="gLogo" alt=""><div class="gbrand" id="gBrand"></div><button class="gth" onclick="gTheme()" aria-label="Тема">◐</button></div>
+  <div class="gtop"><div class="lgw"><img id="gLogo" alt=""><span class="lgc" id="gLogoCap"></span></div><div class="gbrand" id="gBrand"></div><button class="gth" onclick="gTheme()" aria-label="Тема">◐</button></div>
   <div class="ghero"><b id="gName"></b><span id="gDate"></span></div>
   <div id="gNowCard"></div>
   <div id="gList"><div class="empty">Загружаю сетлист…</div></div>
@@ -1189,7 +1192,7 @@ async function initTV(id){/* постоянный QR, без лишнего */
   try{await loadQRlib();const q=qrcode(0,'M');q.addData(url);q.make();$('tvQR').innerHTML=q.createSvgTag({cellSize:10,margin:1,scalable:true})}catch(e){}
   const load=async()=>{try{const r=await fetch(API+'/e/'+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)return;tvEv=await r.json();
     const b=tvEv.brand||{};$('tvBrand').textContent=[b.title,tvEv.name].filter(Boolean).join(' · ');
-    $('tvLogo').style.display=b.logo?'block':'none';if(b.logo){$('tvLogo').src=b.logo;$('tvLogo').className=b.logoMono?(b.logoTone==='dark'?'dk':''):''}
+    $('tvLogo').style.display=b.logo?'block':'none';$('tvLogoCap').textContent=b.logo&&b.logoCaption||'';if(b.logo){$('tvLogo').src=b.logo;$('tvLogo').className=b.logoMono?(b.logoTone==='dark'?'dk':''):''}
     }catch(e){}};
   const poll=async()=>{if(document.hidden)return;try{const r=await fetch(API+'/now/'+encodeURIComponent(id),{cache:'no-store'});if(r.ok)tvEnd(String((await r.json()).s||'')==='__end')}catch(e){}};
   await load();if(tvEv&&tvEv.now)tvEnd(tvEv.now.s==='__end');setInterval(poll,4000);setInterval(load,300000);keepAwake();
@@ -1261,6 +1264,7 @@ async function initPick(id){
   try{const r=await fetch(API+'/rep/'+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)throw r.status;pkEv=await r.json()}
   catch(e){$('pkList').innerHTML='<div class="empty">'+(e===404?'Ссылка не найдена':'Нет связи. Обновите страницу')+'</div>';return}
   const b=pkEv.brand||{};$('pkBrand').textContent=b.title||'';$('pkSub').textContent=(pkEv.artist?'с '+pkEv.artist+' ':'')+(pkEv.name?'· '+pkEv.name:'');
+  $('pkLogoCap').textContent=b.logo&&b.logoCaption||'';
   if(b.logo){$('pkLogo').src=b.logo;$('pkLogo').style.display='block';$('pkLogo').className='pklogo'+(b.logoMono&&b.logoTone==='light'?' lt':'')}
   let p=pkEv.pick||{};if(id==='demo'){try{p=JSON.parse(lsGet('pk_demo'))||{}}catch(e){p={}}
     const n=document.createElement('div');n.className='warn';n.style.marginBottom='12px';n.textContent='Это демо: отметки сохраняются только на вашем телефоне. В рабочей ссылке выбор сразу уходит артисту.';$('pkList').before(n)}
@@ -1339,6 +1343,7 @@ function gApply(){
   const b=gEv.brand||{},r=document.documentElement.style;
   gAccent();
   $('gLogo').style.display=b.logo?'block':'none';if(b.logo)$('gLogo').src=b.logo;
+  $('gLogoCap').textContent=b.logo&&b.logoCaption||'';
   $('gLogo').className=b.logoMono?(b.logoTone==='light'?'lt':b.logoTone==='dark'?'dk':''):'';
   $('gBrand').textContent=b.title||'';$('gName').textContent=gEv.name||'Сетлист';
   $('gDate').textContent=gEv.date?new Date(gEv.date+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'long'}):'';

@@ -337,10 +337,14 @@
  "events": [
   {
    "id": "demo",
-   "name": "Демо: пиано-караоке",
+   "name": "Название мероприятия",
    "date": "",
    "brand": {
-    "title": "Новогодний корпоратив · демо"
+    "title": "",
+    "logo": "assets/raim-logo.svg",
+    "logoMono": true,
+    "logoTone": "light",
+    "logoCaption": "Логотип компании"
    },
    "blocks": [
     {
