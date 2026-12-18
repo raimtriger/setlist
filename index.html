@@ -210,10 +210,26 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
 .pkrow{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;-webkit-user-select:none;user-select:none}
 .pkrow .t{flex:1;min-width:0}.pkrow b{display:block;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.2}.pkrow small{color:var(--mute);font-size:13px}
 .pkc{flex:none;width:28px;height:28px;border-radius:9px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;transition:background .15s}
+.pkx{flex:none;width:28px;height:28px;border-radius:9px;border:1.5px solid var(--line);position:relative;cursor:pointer}
+.pkx::before,.pkx::after{content:'';position:absolute;left:6px;right:6px;top:12px;height:1.5px;background:var(--mute);transform:rotate(45deg)}.pkx::after{transform:rotate(-45deg)}
+.pkrow.no .pkx{background:#c0392b;border-color:#c0392b}.pkrow.no .pkx::before,.pkrow.no .pkx::after{background:#fff;height:2px}
+.pkrow.no .t{opacity:.45;text-decoration:line-through}
+.pkc{cursor:pointer}
 .pkrow.on .pkc{background:var(--fg);border-color:var(--fg)}.pkrow.on .pkc::after{content:'';width:12px;height:7px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:rotate(-45deg) translate(1px,-1px)}
 .pkbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 28px),560px);display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-radius:18px;background:var(--fg);color:var(--bg);font-weight:500;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 #pkSt{opacity:.7;font-size:13px;font-weight:400}
 .pklogo{height:40px;width:auto;max-width:140px;object-fit:contain;display:none}
+.nochip{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;background:#c0392b;border-radius:999px;padding:3px 9px}
+.song.isno b{text-decoration:line-through;opacity:.6}
+.livectl{display:none;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}.livectl.on{display:flex}
+.livectl button{padding:9px 14px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.onl{margin-left:auto;font-size:13px;color:var(--mute)}.onl b{color:var(--fg);font-weight:600}
+.gstate{cursor:default}
+.ghint{position:fixed;left:0;right:0;bottom:0;height:52vh;z-index:35;background:var(--fg);color:var(--bg);border-radius:28px 28px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 28px calc(24px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.35);touch-action:none}
+.ghint.on{transform:translateY(0)}
+.ghbar{position:absolute;top:10px;width:44px;height:5px;border-radius:3px;background:currentColor;opacity:.25}
+.ght{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.15;margin-top:18px;max-width:420px}
+.ghs{opacity:.7;margin-top:8px;font-size:15px}.ghc{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:12px;opacity:.45}
 .pkpick{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--line);color:var(--fg);line-height:1.5}
 .gtips{margin:6px 0 22px;text-align:left}
 .tipb{display:block;text-align:center;padding:15px;border-radius:16px;border:1.5px solid var(--fg);color:var(--fg);text-decoration:none;font-weight:600;margin-top:12px}
@@ -222,30 +238,45 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
 .tipn button{flex:none}
 body.tvmode{background:#0f0d0b;color:#f1ebe3;--fg:#f1ebe3;--bg:#0f0d0b;--mute:#958c82;overflow:hidden}
 body.tvmode .view{max-width:none;padding:0}
-.tv{height:100vh;display:flex;align-items:center;justify-content:center;gap:6vw;padding:5vh 6vw}
-.tvq{background:#fff;border-radius:3vh;padding:3vh;flex:none}
-.tvq svg{display:block;width:min(70vh,44vw);height:auto}
-.tvi{flex:1;min-width:0;max-width:46vw}
-.tvi img{max-height:12vh;max-width:30vw;display:none;margin-bottom:3vh}
+.tv{height:100vh;height:100dvh;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-content:center;column-gap:6vw;padding:6vmin 7vw}
+.tvq{background:#fff;border-radius:3vmin;padding:3vmin;justify-self:end}
+.tvq svg{display:block;width:min(72vh,40vw);height:auto}
+.tvi{min-width:0;max-width:52vw}
+.tvi img{max-height:min(13vh,10vw);max-width:min(32vw,48vh);display:none;margin-bottom:3vh}
 .tvi img.lt{filter:none}.tvi img.dk{filter:brightness(0) invert(1)}
-.tvb{color:var(--mute);font-size:2.2vh;letter-spacing:.3vh;text-transform:uppercase;margin-bottom:2vh}
-.tvh{font-family:var(--serif);font-weight:600;font-size:11vh;line-height:1}
-.tvs{color:var(--mute);font-size:3.2vh;margin-top:3vh;line-height:1.4}
+.tvb{color:var(--mute);font-size:min(2.2vh,1.5vw);letter-spacing:.3vh;text-transform:uppercase;margin-bottom:2vh}
+.tvh{font-family:var(--serif);font-weight:600;font-size:clamp(28px,min(11vh,7vw),220px);line-height:1}
+.tvs{color:var(--mute);font-size:min(3.2vh,2.2vw);margin-top:3vh;line-height:1.4;max-width:36em}
+.tv,.tvfin{transition:opacity .6s}
+body.tvend .tv{display:none}
+.tvfin{display:none;height:100vh;height:100dvh;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vmin 6vw}
+body.tvend .tvfin{display:flex;animation:tvin .8s ease}
+@keyframes tvin{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.tvlogo{width:min(56vw,62vh);margin:0 auto 4vh}
+.tvft{font-family:var(--serif);font-weight:600;font-size:min(7vh,5vw);line-height:1.1;white-space:pre-wrap}
+.tvfl{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3vh 4vw;margin-top:5vh;text-align:left}
+.tvit{display:flex;align-items:center;gap:2.4vh}
+.tvnum{display:block;font-size:min(3.4vh,2.4vw)!important;color:var(--fg)!important;margin-top:.6vh;white-space:nowrap}
+.tvfl .q{background:#fff;border-radius:2vmin;padding:1.6vmin}.tvfl svg{display:block;width:min(18vh,20vw);height:auto}
+.tvfl b{display:block;font-size:min(3.6vh,2.6vw);font-weight:500;max-width:34vw}.tvfl span{color:var(--mute);font-size:min(2.4vh,1.8vw)}
+.tvu{margin-top:4vh;font-size:min(2.4vh,1.6vw);color:var(--mute);word-break:break-all}
+/* проекторы 4:3 и 5:4 */
+@media (max-aspect-ratio:4/3) and (orientation:landscape){.tv{column-gap:5vw;padding:6vmin 5vw}.tvq svg{width:min(62vh,42vw)}.tvh{font-size:min(9vh,8vw)}.tvs{font-size:min(3vh,2.6vw)}}
+/* сверхширокие 21:9 и шире */
+@media (min-aspect-ratio:21/9){.tv{padding:7vh 14vw;column-gap:5vw}.tvq svg{width:68vh}.tvi{max-width:44vw}.tvh{font-size:12vh}.tvs{font-size:3.4vh}}
+/* вертикальные экраны и телефоны */
+@media (orientation:portrait){.tv{grid-template-columns:1fr;justify-items:center;align-content:center;text-align:center;row-gap:3vh;padding:5vh 6vw}.tvq{justify-self:center}.tvq svg{width:min(66vw,38vh)}
+  .tvi{max-width:90vw}.tvi img{margin:0 auto 3vh;max-height:9vh;max-width:60vw}.tvh{font-size:min(8vh,13vw)}.tvs{font-size:min(2.6vh,4.4vw)}.tvb{font-size:min(1.8vh,3vw)}.tvu{font-size:min(2vh,3.4vw)}
+  .tvft{font-size:min(5vh,8vw)}.tvfl b{font-size:min(3vh,5vw);max-width:60vw}.tvfl span{font-size:min(2vh,3.6vw)}.tvfl svg{width:min(18vh,34vw)}}
+/* фон цвета бренда */
+body.tvmode.tvbrand{background:var(--tvbg)}
+body.tvbrand.tvlight{--fg:#15120f;--mute:rgba(21,18,15,.62)}
+body.tvbrand.tvdark{--fg:#fff;--mute:rgba(255,255,255,.72)}
+body.tvbrand.tvlight .tvi img{filter:brightness(0)!important}
+body.tvbrand.tvdark .tvi img{filter:brightness(0) invert(1)!important}
 .tvnow{margin-top:5vh;font-size:2.2vh;letter-spacing:.3vh;text-transform:uppercase;color:var(--mute);min-height:9vh}
 .tvnow b{display:block;font-family:var(--serif);text-transform:none;letter-spacing:0;font-size:5vh;color:var(--fg);margin-top:1vh;font-weight:600}
 .tvnow .dot{display:inline-block;margin-right:1.2vh;vertical-align:.2vh}
-.tv,.tvfin{transition:opacity .6s}
-body.tvend .tv{display:none}
-.tvfin{display:none;height:100vh;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vh 6vw}
-body.tvend .tvfin{display:flex;animation:tvin .8s ease}
-@keyframes tvin{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-.tvlogo{width:min(60vw,90vh);margin:0 auto 5vh}
-.tvft{font-family:var(--serif);font-weight:600;font-size:7vh;line-height:1.1;white-space:pre-wrap}
-.tvfl{display:flex;align-items:center;gap:3vh;margin-top:6vh;text-align:left}
-.tvfl .q{background:#fff;border-radius:2vh;padding:1.6vh}.tvfl svg{display:block;width:20vh;height:auto}
-.tvfl b{display:block;font-size:3.6vh;font-weight:500;max-width:40vw}.tvfl span{color:var(--mute);font-size:2.4vh}
-.tvu{margin-top:4vh;font-size:2.4vh;color:var(--mute);word-break:break-all}
-@media (orientation:portrait){.tv{flex-direction:column;text-align:center;gap:4vh}.tvq svg{width:min(60vw,50vh)}.tvi{max-width:90vw}.tvi img{margin:0 auto 3vh}}
 .gpl a{color:inherit;text-decoration:none}
 .gpl .song .t small{display:block}
 </style>
@@ -285,6 +316,7 @@ body.tvend .tvfin{display:flex;animation:tvin .8s ease}
   <div class="hero" style="margin-bottom:6px"><div class="big" id="evN">00</div><div class="sub2" id="evSub">песен</div></div>
   <input class="ev-name" id="evName" placeholder="Название мероприятия" oninput="evSet('name',this.value)">
   <input type="date" id="evDate" onchange="evSet('date',this.value)" >
+  <div class="onl" id="evOnline" style="text-align:center;margin:-8px 0 12px"></div>
   <div class="brand glass">
     <div class="lbl" style="border:none;padding-bottom:2px">Для гостей</div>
     <label>Подпись сверху (компания, повод)</label>
@@ -294,6 +326,8 @@ body.tvend .tvfin{display:flex;animation:tvin .8s ease}
       <input type="file" id="brFile" accept="image/*,.svg,.pdf,application/pdf" hidden onchange="brLogo(this)"></div>
     <label>Цвет акцента</label>
     <div class="sw" id="brSw"></div>
+    <label>Фон экрана для ТВ</label>
+    <div class="sw" id="brTv"></div>
     <label>Поём по очереди</label>
     <div class="row" style="align-items:flex-start"><button id="brDuet" style="flex:none" onclick="brSet('duet',!(getEv().brand||{}).duet);renderEvent()">Выкл</button>
     <div class="hint" style="margin-top:0">Зал видит свои строки зелёным, твои красным, а у тебя наоборот. По умолчанию припев поёт зал, остальное ты. Тапни по подписи части в песне, чтобы сменить: Я, Зал, Вместе. В эфире тапни по части, и она подсветится у гостей. Строка с <b>&gt;</b> в начале достаётся залу.</div></div>
@@ -329,6 +363,12 @@ body.tvend .tvfin{display:flex;animation:tvin .8s ease}
       <button onclick="openEdit(cur)">✎</button>
     </div>
     <div class="prog" id="sProg"></div>
+    <div class="livectl" id="liveCtl">
+      <button onclick="liveState('__pause')">Пауза</button>
+      <button onclick="liveState('__off')">Песни нет в списке</button>
+      <button id="bFlash" onclick="sendFlash()" aria-label="Фонарики"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 6H9z"/><path d="M9 9l1 12h4l1-12"/><path d="M12 13v3"/></svg><span id="bFlashT"></span></button>
+      <span class="onl" id="sOnline"></span>
+    </div>
   </div>
   <div id="scr" class="scr glass"><button class="sp-b" onclick="spd(-1)">−</button><button id="bScroll" class="go" onclick="toggleScroll()"><svg viewBox="0 0 24 24"><path d="M12 4v13M6 12l6 6 6-6"/></svg></button><button class="sp-b" onclick="spd(1)">+</button></div>
   <div id="sBlock" class="gh" style="margin-top:0"></div>
@@ -376,8 +416,9 @@ body.tvend .tvfin{display:flex;animation:tvin .8s ease}
   <div class="gtop"><div class="lgw"><img id="pkLogo" alt="" class="pklogo"><span class="lgc" id="pkLogoCap"></span></div><div class="gbrand" id="pkBrand"></div></div>
   <div class="ghero" style="margin-top:14px"><b>Выберите песни</b><span id="pkSub">для вашего вечера</span></div>
   <div class="mute" style="line-height:1.5;margin-bottom:14px">Отметьте песни, которые хотите услышать. Выбор сохраняется сам, к ссылке можно вернуться и поправить.</div>
-  <input class="search" id="pkQ" type="search" placeholder="Поиск песни или артиста" oninput="renderPick()">
-  <div class="pkf"><button id="pkAll" class="on-b" onclick="pkFilter(0)">Все</button><button id="pkSel" onclick="pkFilter(1)">Выбранные</button></div>
+  <input class="search" id="oQ" type="search" placeholder="Поиск песни или артиста" oninput="renderOrg()">
+  <div class="pkf"><button id="pkAll" class="on-b" onclick="pkFilter(0)">Все</button><button id="pkSel" onclick="pkFilter(1)">Хотим</button><button id="pkNoB" onclick="pkFilter(2)">Не надо</button></div>
+  <div class="mute" style="font-size:13px;margin-top:6px">Галочка: хотим услышать. Крестик: эту песню точно не играть.</div>
   <div id="pkList"></div>
   <label>Пожелания артисту</label>
   <textarea id="pkNote" style="min-height:110px" placeholder="Например: первый танец под эту песню, без грустных в начале" oninput="pkSave()"></textarea>
@@ -483,6 +524,12 @@ body.tvend .tvfin{display:flex;animation:tvin .8s ease}
 <div id="gPill" class="gpill" onclick="gFollow()"></div>
 <button class="pvback" onclick="event.stopPropagation();location.href=location.pathname">← В админку</button>
 <div id="gToast" class="gtoast"></div>
+<div id="gHint" class="ghint" onclick="hideHint()">
+  <div class="ghbar"></div>
+  <svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 6H9z"/><path d="M9 9l1 12h4l1-12"/><path d="M12 13v3"/><path d="M4 4l2 1.5M20 4l-2 1.5M12 0.8v1.4"/></svg>
+  <div class="ght" id="ghT"></div><div class="ghs" id="ghS"></div>
+  <div class="ghc">Смахните вниз, чтобы скрыть</div>
+</div>
 
 <nav id="tabbar" class="tabbar glass">
   <button data-v="vLib" onclick="go('vLib')"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Песни</button>
@@ -614,7 +661,8 @@ function renderEvent(){
   const c=evCount(e);$('evN').textContent=pad(c);$('evSub').textContent=plural(c)+' · '+e.blocks.length+' бл.';
   $('evName').value=e.name;$('evDate').value=e.date||'';loadPick(e.id);
   const br=e.brand||{};$('brTitle').value=br.title||'';$('brDuet').textContent=br.duet?'Вкл':'Выкл';$('brDuet').classList.toggle('on-b',!!br.duet);const cc=(br.color||'#a8231f').toLowerCase();
-  const isMono=cc==='mono';
+  const isMono=cc==='mono',tvB=br.tvBg==='brand';
+  $('brTv').innerHTML=`<button class="swp${tvB?'':' on'}" onclick="brSet('tvBg','');renderEvent()">Тёмный</button><button class="swp${tvB?' on':''}" onclick="${isMono?"alert('Сначала выбери цвет акцента: в режиме ЧБ фон остаётся тёмным')":"brSet('tvBg','brand');renderEvent()"}">Цвет бренда</button>`;
   $('brSw').innerHTML=`<button class="swp${br.colorFrom==='logo'&&!isMono?' on':''}" onclick="colorFromLogo()">Из логотипа</button><button class="swp${isMono?' on':''}" onclick="brSet('color','mono');brSet('colorFrom','');renderEvent()">ЧБ</button><span style="flex-basis:100%;height:0"></span>`+SWATCH.map(c=>`<button style="background:${c}" class="${c===cc?'on':''}" onclick="brSet('color','${c}');brSet('colorFrom','');renderEvent()" aria-label="${c}"></button>`).join('')+`<input id="brHex" value="${esc(cc)}" maxlength="7" placeholder="#c8102e" onchange="if(/^#[0-9a-f]{6}$/i.test(this.value)){brSet('color',this.value.toLowerCase());brSet('colorFrom','');renderEvent()}">`;
   if(isMono)$('brHex').value='';else $('brHex').style.boxShadow='0 0 0 2px '+cc;
   const lc=br.logoMono?(br.logoTone==='light'?'lt':br.logoTone==='dark'?'dk':''):'';
@@ -651,9 +699,9 @@ function closePick(){$('shPick').classList.remove('on');renderEvent()}
 function renderPick(){
   const q=$('pkQ').value.trim().toLowerCase(),b=getEv().blocks[pkBlock].songs;
   $('pkLs').innerHTML=sorted().filter(s=>!q||(s.title+' '+s.artist).toLowerCase().includes(q)).map(s=>
-    row(s,null,{click:`togglePick('${s.id}')`,tail:`<span class="chk">${b.includes(s.id)?'✓':''}</span>`})).join('');
+    row(s,null,{click:`togglePick('${s.id}')`,tail:isNo(s.id)?'<span class="nochip">против</span>':`<span class="chk">${b.includes(s.id)?'✓':''}</span>`})).join('');
 }
-function togglePick(id){const b=getEv().blocks[pkBlock].songs,i=b.indexOf(id);i<0?b.push(id):b.splice(i,1);save();renderPick()}
+function togglePick(id){if(isNo(id)&&!getEv().blocks[pkBlock].songs.includes(id))return alert('Заказчик отметил эту песню как «точно не играть»');const b=getEv().blocks[pkBlock].songs,i=b.indexOf(id);i<0?b.push(id):b.splice(i,1);save();renderPick()}
 
 /* ---- ПОРЯДОК ДЛЯ ПРОСМОТРА ---- */
 function seqOf(evId){
@@ -865,7 +913,22 @@ function autoMark(){const v=$('eText').value;const o=autoStruct(v);if(o===v)retu
 
 /* ---- ПРОСМОТР ---- */
 function inEv(evId,id){const e=events.find(x=>x.id===evId);return !!e&&e.blocks.some(b=>b.songs.includes(id))}
-async function addLive(){const e=events.find(x=>x.id===liveEv);if(!e)return;if(!e.blocks.length)e.blocks.push({id:uid(),name:'Блок 1',songs:[]});
+/* ---- ЭФИР: пауза, «песни нет в списке», фонарики, кто онлайн ---- */
+function liveState(st){const id=ctx||curEv;if(!id||!key())return;postNow(id,st);gToastA(st==='__pause'?'Гости видят: пауза':'Гости видят: песни нет в сетлисте')}
+function gToastA(t){let el=$('aToast');if(!el){el=document.createElement('div');el.id='aToast';el.className='gtoast';document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(gToastA.t);gToastA.t=setTimeout(()=>el.classList.remove('on'),2200)}
+let flashAt=0;
+async function sendFlash(){const id=ctx||curEv;if(!id||!key())return;const left=30-Math.floor((Date.now()-flashAt)/1000);if(left>0)return gToastA('Фонарики можно снова через '+left+' с');
+  try{const r=await fetch(API+'/hint/'+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'application/json','X-Key':key()},body:JSON.stringify({h:'flash'})});
+    if(r.status===429){const d=await r.json();flashAt=Date.now()-(30-(d.left||30))*1000;return gToastA('Фонарики можно снова через '+(d.left||30)+' с')}
+    if(r.ok){flashAt=Date.now();gToastA('Гостям ушла подсказка про фонарики');flashTick()}}catch(e){gToastA('Нет связи')}}
+function flashTick(){const left=30-Math.floor((Date.now()-flashAt)/1000),t=$('bFlashT'),b=$('bFlash');if(!t)return;
+  if(left>0){t.textContent=left;b.disabled=true;setTimeout(flashTick,1000)}else{t.textContent='';b.disabled=false}}
+async function pollOnline(){
+  const v=(document.querySelector('.view.on')||{}).id,id=v==='vEvent'?curEv:(v==='vSong'?ctx:null);if(!id||!key()||document.hidden)return;
+  try{const r=await fetch(API+'/online/'+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)return;const d=await r.json();
+    const txt=`<b>${d.on}</b> смотрят сейчас · ${d.total} всего`;if($('sOnline'))$('sOnline').innerHTML=txt;if($('evOnline'))$('evOnline').innerHTML=d.total?txt:''}catch(e){}}
+if(!GUEST)setInterval(pollOnline,4000);
+async function addLive(){const e=events.find(x=>x.id===liveEv);if(!e)return;if(isNo(cur))return alert('Заказчик отметил эту песню как «точно не играть»');if(!e.blocks.length)e.blocks.push({id:uid(),name:'Блок 1',songs:[]});
   if(!inEv(liveEv,cur))e.blocks[e.blocks.length-1].songs.push(cur);save();clearTimeout(pushT);await push();openSong(cur,liveEv)}
 function openSong(id,evId){if(!evId&&liveEv&&inEv(liveEv,id))evId=liveEv;if(id!==cur)curPart=-1;cur=id;ctx=evId;const s=byId(id);shift=s.shift||0;if(evId&&liveEv===evId)postNow(evId,id);go('vSong');renderSong();keepAwake()}
 function back(){ctx?openEvent(ctx):go('vLib')}
@@ -888,6 +951,7 @@ function renderSong(){
   $('sBody').innerHTML=lyricsHTML(s.text,shift,true,{duet:du,me:true,cur:curPart,tap:du&&liveEv===ctx})||'<div class="mute" style="font-size:15px">Текста пока нет, жми ✎</div>';
   const pv=sq[pos-1],nx=sq[pos+1],fin=!nx&&ctx&&liveEv===ctx;
   if(ctx&&liveEv===ctx)$('sBlock').textContent='● эфир · '+$('sBlock').textContent;
+  $('liveCtl').classList.toggle('on',!!ctx&&liveEv===ctx);
   $('sLiveAdd').style.display=liveEv&&events.some(e=>e.id===liveEv)&&!inEv(liveEv,cur)?'':'none';
   $('bPrev').textContent=pv?'← '+byId(pv.id).title:'←';$('bPrev').disabled=!pv;
   $('bNext').textContent=nx?byId(nx.id).title+' →':(fin?'Финал →':'→');$('bNext').disabled=!nx&&!fin;
@@ -1192,6 +1256,7 @@ async function initTV(id){/* постоянный QR, без лишнего */
   try{await loadQRlib();const q=qrcode(0,'M');q.addData(url);q.make();$('tvQR').innerHTML=q.createSvgTag({cellSize:10,margin:1,scalable:true})}catch(e){}
   const load=async()=>{try{const r=await fetch(API+'/e/'+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)return;tvEv=await r.json();
     const b=tvEv.brand||{};$('tvBrand').textContent=[b.title,tvEv.name].filter(Boolean).join(' · ');
+    tvBg(b);
     $('tvLogo').style.display=b.logo?'block':'none';$('tvLogoCap').textContent=b.logo&&b.logoCaption||'';if(b.logo){$('tvLogo').src=b.logo;$('tvLogo').className=b.logoMono?(b.logoTone==='dark'?'dk':''):''}
     }catch(e){}};
   const poll=async()=>{if(document.hidden)return;try{const r=await fetch(API+'/now/'+encodeURIComponent(id),{cache:'no-store'});if(r.ok)tvEnd(String((await r.json()).s||'')==='__end')}catch(e){}};
@@ -1202,14 +1267,18 @@ async function initTV(id){/* постоянный QR, без лишнего */
 function tvEnd(on){
   if(on===document.body.classList.contains('tvend'))return;
   if(on){const f=(tvEv&&tvEv.final)||{};$('tvFText').textContent=f.text||'Спасибо, что пели вместе!';
-    const l=(f.links||[])[0];$('tvFLink').innerHTML='';
-    if(l&&window.qrcode){const q=qrcode(0,'M');q.addData(l.url);q.make();
-      $('tvFLink').innerHTML=`<div class="q">${q.createSvgTag({cellSize:8,margin:1,scalable:true})}</div><div><b>${esc(l.label)}</b><span>Наведите камеру</span></div>`}
-    const t=f.tips||{};if(window.qrcode&&(t.link||t.num)){let h='<div><b>Чаевые артисту</b>';
-      if(t.link){const q=qrcode(0,'M');q.addData(t.link);q.make();h=`<div class="q">${q.createSvgTag({cellSize:8,margin:1,scalable:true})}</div>`+h}
-      h+=(t.num?`<span style="display:block;font-size:3.4vh;color:var(--fg);margin-top:.6vh;white-space:nowrap">${esc(t.num)}</span>`:'')+(t.note?`<span>${esc(t.note)}</span>`:'')+'</div>';
-      $('tvFLink').innerHTML+=`<span style="width:4vw"></span>`+h}}
+    const qr=u=>{const q=qrcode(0,'M');q.addData(u);q.make();return`<div class="q">${q.createSvgTag({cellSize:8,margin:1,scalable:true})}</div>`};
+    let h='';const l=(f.links||[])[0],t=f.tips||{};
+    if(window.qrcode&&l)h+=`<div class="tvit">${qr(l.url)}<div><b>${esc(l.label)}</b><span>Наведите камеру</span></div></div>`;
+    if(window.qrcode&&(t.link||t.num))h+=`<div class="tvit">${t.link?qr(t.link):''}<div><b>Чаевые артисту</b>${t.num?`<span class="tvnum">${esc(t.num)}</span>`:''}${t.note?`<span>${esc(t.note)}</span>`:''}</div></div>`;
+    $('tvFLink').innerHTML=h}
   document.body.classList.toggle('tvend',on);
+}
+/* фон экрана ТВ цветом бренда: текст и логотип сами становятся тёмными или светлыми */
+function tvBg(b){
+  const on=b.tvBg==='brand'&&/^#[0-9a-f]{6}$/i.test(b.color||''),cl=document.body.classList;cl.toggle('tvbrand',on);cl.remove('tvlight','tvdark');
+  if(!on)return;const [R,G,B]=[1,3,5].map(i=>parseInt(b.color.slice(i,i+2),16)),L=(.2126*R+.7152*G+.0722*B)/255;
+  document.body.style.setProperty('--tvbg',b.color);cl.add(L>.6?'tvlight':'tvdark');
 }
 function tvShow(s){
   const id=String(s||'').split('#')[0];
@@ -1237,19 +1306,25 @@ async function sharePick(){
 let pkData=null;
 async function loadPick(id){
   $('pkBox').innerHTML='';
-  try{const r=await fetch(API+'/pick/'+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)return;const d=await r.json();pkData=d;
+  try{const r=await fetch(API+'/pick/'+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)return;const d=await r.json();d.ev=id;pkData=d;if(getEv()&&getEv().id===id)markNo();
     if(getEv().id!==id)return;
-    if(!d.songs||!d.songs.length&&!d.note){$('pkBox').innerHTML='Заказчик пока ничего не выбрал. <a href="#" onclick="event.preventDefault();preview(pickUrl(getEv().id))">Выбрать самому</a>';return}
-    const list=d.songs.map(byId).filter(Boolean),miss=d.songs.length-list.length;
+    if((!d.songs||!d.songs.length)&&!(d.no||[]).length&&!d.note){$('pkBox').innerHTML='Заказчик пока ничего не выбрал. <a href="#" onclick="event.preventDefault();preview(pickUrl(getEv().id))">Выбрать самому</a>';return}
+    const list=d.songs.map(byId).filter(Boolean),miss=d.songs.length-list.length,nos=(d.no||[]).map(byId).filter(Boolean);
     const when=new Date(d.t).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
     $('pkBox').innerHTML=`<div class="pkpick"><b>${esc(d.name||'Заказчик')}</b> · ${list.length} ${plural(list.length)} · ${esc(when)}
       ${list.length?'<div style="margin-top:6px">'+list.map(s=>esc(s.title)+(s.artist?' <span class="mute">('+esc(s.artist)+')</span>':'')).join(', ')+'</div>':''}
+      ${nos.length?'<div style="margin-top:8px;color:#c0392b"><b>Точно не играть:</b> '+nos.map(s=>esc(s.title)).join(', ')+'</div>':''}
       ${d.note?'<div style="margin-top:8px"><b>Пожелания:</b> '+esc(d.note)+'</div>':''}${miss?'<div class="mute">Не найдено в репертуаре: '+miss+'</div>':''}</div>
+      ${getEv().blocks.some(b=>b.name==='Выбор заказчика')?'<button class="danger" style="width:100%;margin-top:10px" onclick="delOrgBlock()">Удалить блок «Выбор заказчика»</button>':''}
       <div class="btns" style="margin-top:10px"><button onclick="preview(pickUrl(getEv().id))">Изменить выбор</button>${list.length?`<button class="on-b" onclick="importPick()">Добавить в выступление</button>`:''}</div>`;
   }catch(e){}
 }
+const isNo=id=>!!(pkData&&pkData.ev===curEv&&(pkData.no||[]).includes(id));
+/* песни из выступления, против которых заказчик: зачёркнуты */
+function markNo(){setTimeout(()=>{if(!pkData)return;document.querySelectorAll('#blocks .song').forEach(el=>{const m=(el.getAttribute('onclick')||el.innerHTML).match(/openSong\('([^']+)'/);if(m&&isNo(m[1]))el.classList.add('isno')})},30)}
+function delOrgBlock(){const e=getEv(),i=e.blocks.findIndex(b=>b.name==='Выбор заказчика');if(i<0)return;if(!confirm('Удалить блок «Выбор заказчика» из выступления?'))return;e.blocks.splice(i,1);save();renderEvent()}
 function importPick(){
-  const e=getEv(),d=pkData;if(!d)return;const ids=d.songs.filter(id=>byId(id));
+  const e=getEv(),d=pkData;if(!d)return;const ids=d.songs.filter(id=>byId(id)&&!isNo(id));
   const have=new Set(e.blocks.flatMap(b=>b.songs));const add=ids.filter(id=>!have.has(id));
   if(!add.length)return alert('Все выбранные песни уже есть в выступлении');
   let b=e.blocks.find(x=>x.name==='Выбор заказчика');
@@ -1257,7 +1332,7 @@ function importPick(){
   b.songs.push(...add);save();renderEvent();alert('Добавил песен: '+add.length+'. Блок «Выбор заказчика», порядок можно поменять стрелками');
 }
 /* страница заказчика */
-let pkEv=null,pkSel=new Set(),pkOnly=0,pkT=null;
+let pkEv=null,pkSel=new Set(),pkNo=new Set(),pkOnly=0,pkT=null;
 async function initPick(id){
   document.body.classList.add('guest');$('tabbar').style.display='none';document.title='Выбор песен';go('vPick');
   $('pkList').innerHTML='<div class="empty">Загружаю репертуар…</div>';
@@ -1268,26 +1343,29 @@ async function initPick(id){
   if(b.logo){$('pkLogo').src=b.logo;$('pkLogo').style.display='block';$('pkLogo').className='pklogo'+(b.logoMono&&b.logoTone==='light'?' lt':'')}
   let p=pkEv.pick||{};if(id==='demo'){try{p=JSON.parse(lsGet('pk_demo'))||{}}catch(e){p={}}
     const n=document.createElement('div');n.className='warn';n.style.marginBottom='12px';n.textContent='Это демо: отметки сохраняются только на вашем телефоне. В рабочей ссылке выбор сразу уходит артисту.';$('pkList').before(n)}
-  pkSel=new Set(p.songs||[]);$('pkNote').value=p.note||'';$('pkName').value=p.name||'';
-  renderPick();pkCount();
+  pkSel=new Set(p.songs||[]);pkNo=new Set(p.no||[]);$('pkNote').value=p.note||'';$('pkName').value=p.name||'';
+  renderOrg();pkCount();
 }
-function pkFilter(v){pkOnly=v;$('pkAll').classList.toggle('on-b',!v);$('pkSel').classList.toggle('on-b',!!v);renderPick()}
-function renderPick(){
-  const q=($('pkQ').value||'').toLowerCase().replace(/ё/g,'е');
+function pkFilter(v){pkOnly=v;$('pkAll').classList.toggle('on-b',v===0);$('pkSel').classList.toggle('on-b',v===1);$('pkNoB').classList.toggle('on-b',v===2);renderOrg()}
+function renderOrg(){
+  const q=($('oQ').value||'').toLowerCase().replace(/ё/g,'е');
   const nm=a=>(a||'').toLowerCase().replace(/ё/g,'е');
-  let list=pkEv.songs.filter(s=>(!q||nm(s.title+' '+s.artist).includes(q))&&(!pkOnly||pkSel.has(s.id)));
+  let list=pkEv.songs.filter(s=>(!q||nm(s.title+' '+s.artist).includes(q))&&(!pkOnly||(pkOnly===1?pkSel.has(s.id):pkNo.has(s.id))));
   const mine=pkEv.artist?list.filter(s=>nm(s.artist)===nm(pkEv.artist)):[],other=list.filter(s=>!mine.includes(s));
   const sort=a=>a.sort((x,y)=>(x.artist||'').localeCompare(y.artist||'','ru')||(x.title||'').localeCompare(y.title||'','ru'));
-  const rowH=s=>`<div class="pkrow${pkSel.has(s.id)?' on':''}" onclick="pkToggle('${s.id}',this)"><div class="t"><b>${esc(s.title)}</b><small>${esc(s.artist||'')}</small></div><div class="pkc"></div></div>`;
+  const rowH=s=>`<div class="pkrow${pkSel.has(s.id)?' on':''}${pkNo.has(s.id)?' no':''}" id="pr_${s.id}"><div class="t" onclick="pkSet('${s.id}',1)"><b>${esc(s.title)}</b><small>${esc(s.artist||'')}</small></div><div class="pkx" onclick="pkSet('${s.id}',2)" aria-label="Не играть"></div><div class="pkc" onclick="pkSet('${s.id}',1)" aria-label="Хотим"></div></div>`;
   $('pkList').innerHTML=(mine.length?`<div class="lbl">Авторские песни ${esc(pkEv.artist)}</div>`+sort(mine).map(rowH).join(''):'')+
     (other.length?`<div class="lbl">${mine.length?'Каверы':'Репертуар'} · ${other.length}</div>`+sort(other).map(rowH).join(''):'')||'<div class="empty">Ничего не найдено</div>';
 }
-function pkToggle(id,el){if(pkSel.has(id))pkSel.delete(id);else pkSel.add(id);el.classList.toggle('on');pkCount();pkSave()}
-function pkCount(){const n=pkSel.size;$('pkCnt').textContent=n?'Выбрано: '+n:'Ничего не выбрано'}
+function pkSet(id,v){
+  if(v===1){if(pkSel.has(id))pkSel.delete(id);else{pkSel.add(id);pkNo.delete(id)}}
+  else{if(pkNo.has(id))pkNo.delete(id);else{pkNo.add(id);pkSel.delete(id)}}
+  const el=$('pr_'+id);if(el){el.classList.toggle('on',pkSel.has(id));el.classList.toggle('no',pkNo.has(id))}pkCount();pkSave()}
+function pkCount(){const n=pkSel.size,m=pkNo.size;$('pkCnt').textContent=(n||m)?('Хотим: '+n+(m?' · не надо: '+m:'')):'Ничего не выбрано'}
 function pkSave(){
-  if(pkEv&&pkEv.id==='demo'){lsSet('pk_demo',JSON.stringify({songs:[...pkSel],note:$('pkNote').value,name:$('pkName').value}));$('pkSt').textContent='сохранено';return}
+  if(pkEv&&pkEv.id==='demo'){lsSet('pk_demo',JSON.stringify({songs:[...pkSel],no:[...pkNo],note:$('pkNote').value,name:$('pkName').value}));$('pkSt').textContent='сохранено';return}
   $('pkSt').textContent='сохраняю…';clearTimeout(pkT);pkT=setTimeout(async()=>{
-  try{const r=await fetch(API+'/pick/'+encodeURIComponent(pkEv.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({songs:[...pkSel],note:$('pkNote').value,name:$('pkName').value})});
+  try{const r=await fetch(API+'/pick/'+encodeURIComponent(pkEv.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({songs:[...pkSel],no:[...pkNo],note:$('pkNote').value,name:$('pkName').value})});
     $('pkSt').textContent=r.ok?'сохранено':'не сохранилось, повторю';if(!r.ok)pkT=setTimeout(pkSave,5000)}catch(e){$('pkSt').textContent='нет связи, повторю';pkT=setTimeout(pkSave,5000)}},900)}
 async function shareOrg(){
   const e=getEv(),tv=$('tvLink').textContent,g=$('qrLink').textContent;
@@ -1307,7 +1385,7 @@ async function initGuest(id){
   try{const c=JSON.parse(lsGet('g_ev_'+id));if(c){gEv=c}}catch(e){}
   if(gEv){gApply();gStart()}else go('vGuest');
   await gLoad(id,!gEv);
-  setInterval(gPoll,3000);setInterval(()=>gLoad(id,false),45000);
+  gPoll();setInterval(gPoll,3000);setInterval(()=>gLoad(id,false),45000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)gPoll()});
 }
 let gShown='',gTries={};
@@ -1322,7 +1400,17 @@ async function gLoad(id,first){
   }catch(e){if(!gEv)$('gList').innerHTML='<div class="empty">Нет интернета. Обнови страницу, когда появится связь</div>'}
 }
 async function gPoll(){if(document.hidden||!gEv)return;
-  try{const r=await fetch(API+'/now/'+encodeURIComponent(gEv.id),{cache:'no-store'});if(!r.ok)return;const d=await r.json();gSetNow(d.s||'',d.t||0)}catch(e){}}
+  try{const r=await fetch(API+'/now/'+encodeURIComponent(gEv.id)+'?c='+gCid(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();gSetNow(d.s||'',d.t||0);gHint(d.h)}catch(e){}}
+function gCid(){let c=lsGet('cid');if(!c){c=Math.random().toString(36).slice(2,12);lsSet('cid',c)}return c}
+let gHintT=null;
+function gHint(h){if(gHintT===null){gHintT=h&&h.t||0;return}if(!h||!h.t||h.t<=gHintT)return;gHintT=h.t;
+  if(h.h==='flash')showHint('Сейчас самое время включить фонарик на телефоне','Поднимите его повыше')}
+function showHint(t,sub){const el=$('gHint');$('ghT').textContent=t;$('ghS').textContent=sub||'';el.style.transform='';el.classList.add('on');
+  try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}clearTimeout(showHint.t);showHint.t=setTimeout(hideHint,25000)}
+function hideHint(){const el=$('gHint');el.style.transform='';el.classList.remove('on')}
+(function(){let y0=null;document.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('#gHint'))y0=e.touches[0].clientY},{passive:true});
+  document.addEventListener('touchmove',e=>{if(y0===null)return;const dy=Math.max(0,e.touches[0].clientY-y0);$('gHint').style.transition='none';$('gHint').style.transform='translateY('+dy+'px)'},{passive:true});
+  document.addEventListener('touchend',e=>{if(y0===null)return;const el=$('gHint'),dy=(e.changedTouches[0].clientY-y0);y0=null;el.style.transition='';if(dy>60)hideHint();else el.style.transform=''},{passive:true})})();
 let gPart=-1;
 function gSetNow(s,t){if(t&&t<gNowT)return;if(t)gNowT=t;const [id,p]=String(s||'').split('#'),part=p!=null&&p!==''?+p:-1;
   if(id===gNow&&part===gPart)return;const changed=id!==gNow;gNow=id;gPart=part;if(changed)gSync();else gHighlight()}
@@ -1333,6 +1421,7 @@ function gHighlight(){
 }
 function gSync(){
   if(gNow==='__end'){if(!$('vGFinal').classList.contains('on'))gShowFinal();return}
+  if(gNow==='__pause'||gNow==='__off'){gFollowOn=true;gShown=gNow;if(!$('vGuest').classList.contains('on'))go('vGuest');gRenderList();gPillUpdate();return}
   if($('vGFinal').classList.contains('on')&&gNow)gFollowOn=true;
   gRenderList();const x=gById(gNow);
   if(gNow&&!x){gTries[gNow]=(gTries[gNow]||0)+1;if(gTries[gNow]<=6){clearTimeout(gSync.t);gSync.t=setTimeout(()=>gLoad(gEv.id,false),1500)}}
@@ -1352,7 +1441,8 @@ function gApply(){
 }
 function gRenderList(){
   if(!gEv)return;const x=gById(gNow);
-  $('gNowCard').innerHTML=x?`<div class="gnow" onclick="gFollow()"><span class="dot"></span><div class="t"><small>Сейчас поём</small><b>${esc(x.title)}</b></div><span class="ar">→</span></div>`:'';
+  if(gNow==='__pause'||gNow==='__off'){$('gNowCard').innerHTML=`<div class="gnow gstate"><div class="t"><small>${gNow==='__pause'?'Пауза':'Сейчас звучит'}</small><b>${gNow==='__pause'?'Скоро продолжим':'Песня не из сетлиста'}</b></div></div>`}
+  else $('gNowCard').innerHTML=x?`<div class="gnow" onclick="gFollow()"><span class="dot"></span><div class="t"><small>Сейчас поём</small><b>${esc(x.title)}</b></div><span class="ar">→</span></div>`:'';
   let n=0;const multi=gEv.blocks.length>1;
   $('gList').innerHTML=gEv.blocks.map(b=>(multi||b.name?`<div class="lbl">${esc(b.name)}</div>`:'')+b.songs.map(s=>{n++;
     return row(s,n,{click:`gOpen('${s.id}')`},s.id===gNow?'now':'')}).join('')).join('')||'<div class="empty">Песен пока нет</div>';
