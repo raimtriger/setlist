@@ -613,7 +613,7 @@ function renderEvent(){
   const br=e.brand||{};$('brTitle').value=br.title||'';$('brDuet').textContent=br.duet?'Вкл':'Выкл';$('brDuet').classList.toggle('on-b',!!br.duet);const cc=(br.color||'#a8231f').toLowerCase();
   const isMono=cc==='mono';
   $('brSw').innerHTML=`<button class="swp${br.colorFrom==='logo'&&!isMono?' on':''}" onclick="colorFromLogo()">Из логотипа</button><button class="swp${isMono?' on':''}" onclick="brSet('color','mono');brSet('colorFrom','');renderEvent()">ЧБ</button><span style="flex-basis:100%;height:0"></span>`+SWATCH.map(c=>`<button style="background:${c}" class="${c===cc?'on':''}" onclick="brSet('color','${c}');brSet('colorFrom','');renderEvent()" aria-label="${c}"></button>`).join('')+`<input id="brHex" value="${esc(cc)}" maxlength="7" placeholder="#c8102e" onchange="if(/^#[0-9a-f]{6}$/i.test(this.value)){brSet('color',this.value.toLowerCase());brSet('colorFrom','');renderEvent()}">`;
-  if(isMono)$('brHex').value='';
+  if(isMono)$('brHex').value='';else $('brHex').style.boxShadow='0 0 0 2px '+cc;
   const lc=br.logoMono?(br.logoTone==='light'?'lt':br.logoTone==='dark'?'dk':''):'';
   ['brT1','brT2'].forEach(i=>$(i).style.display=br.logo?'':'none');
   ['brLogo','brLogo2'].forEach(i=>{if(br.logo)$(i).src=br.logo;$(i).className=lc});$('brDel').style.display=br.logo?'':'none';
@@ -1095,8 +1095,8 @@ function sendFinal(){
 /* ---- БРЕНДИНГ ---- */
 const SWATCH=['#a8231f','#c8102e','#e0592a','#d4a017','#2e7d4f','#1f5fa8','#2b2b2b','#8a6d4b'];
 /* главный цвет логотипа: самый частый насыщенный оттенок, без белого, чёрного и серого */
-function colorFromLogo(){
-  const lg=(getEv().brand||{}).logo;if(!lg)return alert('Сначала загрузи логотип');
+function colorFromLogo(quiet){
+  const lg=(getEv().brand||{}).logo;if(!lg)return quiet||alert('Сначала загрузи логотип');
   const img=new Image();img.onload=()=>{
     const c=mkCanvas(Math.min(160,img.width),Math.min(160,img.height)),x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
     const d=x.getImageData(0,0,c.width,c.height).data,bins={};
@@ -1104,9 +1104,9 @@ function colorFromLogo(){
       if(mx<40||mx-mn<40||(mn>215))continue;const k=(r>>5)+','+(g>>5)+','+(b>>5),w=(mx-mn)/255;
       const o=bins[k]=bins[k]||{n:0,r:0,g:0,b:0};o.n+=w;o.r+=r*w;o.g+=g*w;o.b+=b*w}
     const top=Object.values(bins).sort((a,b)=>b.n-a.n)[0];
-    if(!top)return alert('В логотипе нет цвета: он чёрно-белый. Нажми «ЧБ» или выбери цвет вручную');
-    const hx=v=>Math.round(v/top.n).toString(16).padStart(2,'0');
-    brSet('color','#'+hx(top.r)+hx(top.g)+hx(top.b));brSet('colorFrom','logo');renderEvent()};
+    if(!top)return quiet||alert('В логотипе нет цвета: он чёрно-белый. Нажми «ЧБ» или выбери цвет вручную');
+    const hx=v=>Math.min(255,Math.round(v/top.n)).toString(16).padStart(2,'0'),col='#'+hx(top.r)+hx(top.g)+hx(top.b);
+    brSet('color',col);brSet('colorFrom','logo');renderEvent();const h=$('brHex');if(h){h.value=col;h.style.boxShadow='0 0 0 2px '+col}};
   img.src=lg;
 }
 function brSet(k,v){const e=getEv();e.brand=Object.assign({},e.brand,{[k]:v});save()}
@@ -1160,7 +1160,8 @@ function cleanLogo(c){
 async function brLogo(inp){
   const f=inp.files[0];inp.value='';if(!f)return;
   try{const c=await fileToCanvas(f),r=cleanLogo(c);if(!r)return alert('Логотип пустой');
-    const e=getEv();e.brand=Object.assign({},e.brand,{logo:r.url,logoMono:r.mono,logoTone:r.tone});save();renderEvent()}
+    const e=getEv(),b0=e.brand||{};e.brand=Object.assign({},b0,{logo:r.url,logoMono:r.mono,logoTone:r.tone});save();renderEvent();
+    if(!b0.color||b0.colorFrom==='logo')colorFromLogo(true)}
   catch(err){alert('Не получилось открыть файл. Подойдут PNG, JPG, SVG, WEBP или PDF')}
 }
 
