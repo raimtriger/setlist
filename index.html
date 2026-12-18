@@ -237,6 +237,7 @@ body.guest.dark .gtop img.dk{filter:brightness(0) invert(1)}
 .dr.ghost{opacity:.25}
 .drfly{position:fixed;z-index:50;pointer-events:none;background:#fbf8f4;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.22);transform:scale(1.03);opacity:.97;padding:0 10px}
 body.dragging{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+.stsub{display:block;font-size:11px;font-weight:400;color:var(--mute);letter-spacing:.3px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .pkpick{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--line);color:var(--fg);line-height:1.5}
 .gtips{margin:6px 0 22px;text-align:left}
 .tipb{display:block;text-align:center;padding:15px;border-radius:16px;border:1.5px solid var(--fg);color:var(--fg);text-decoration:none;font-weight:600;margin-top:12px}
@@ -315,6 +316,7 @@ body.tvbrand.tvdark .tvi img{filter:brightness(0) invert(1)!important}
 <div id="vEvent" class="view">
   <div class="bar"><button onclick="go('vEvents')">←</button><span class="sp"></span>
     <button id="bLive" onclick="toggleLive()">Эфир</button>
+    <button id="bRestart" style="display:none" onclick="if(confirm('Начать сначала? У гостей откроется первая песня'))startEvent(true)">С начала</button>
     <button onclick="openQR()">QR</button>
     <button onclick="sendFinal()">Финал</button>
     <button onclick="shareEvent(null)">Поделиться</button>
@@ -348,7 +350,7 @@ body.tvbrand.tvdark .tvi img{filter:brightness(0) invert(1)!important}
   </div>
   <div id="blocks"></div>
   <div class="btns"><button onclick="addBlock()">+ Блок</button></div>
-  <button class="fab glass low" onclick="startEvent()" style="color:var(--red)">▶ начать</button>
+  <button class="fab glass low" id="bStart" onclick="startEvent()" style="color:var(--red)">▶ начать</button>
 </div>
 
 <!-- ПРОСМОТР ПЕСНИ -->
@@ -672,7 +674,7 @@ function evSet(k,v){getEv()[k]=v;save()}
 function renderEvent(){
   const e=getEv();if(!e)return go('vEvents');
   const c=evCount(e);$('evN').textContent=pad(c);$('evSub').textContent=plural(c)+' · '+e.blocks.length+' бл.';
-  $('evName').value=e.name;$('evDate').value=e.date||'';loadPick(e.id);
+  $('evName').value=e.name;$('evDate').value=e.date||'';loadPick(e.id);startBtn();
   const br=e.brand||{};$('brTitle').value=br.title||'';$('brDuet').textContent=br.duet?'Вкл':'Выкл';$('brDuet').classList.toggle('on-b',!!br.duet);const cc=(br.color||'#a8231f').toLowerCase();
   const isMono=cc==='mono',tvB=br.tvBg==='brand';
   $('brTv').innerHTML=`<button class="swp${tvB?'':' on'}" onclick="brSet('tvBg','');renderEvent()">Тёмный</button><button class="swp${tvB?' on':''}" onclick="${isMono?"alert('Сначала выбери цвет акцента: в режиме ЧБ фон остаётся тёмным')":"brSet('tvBg','brand');renderEvent()"}">Цвет бренда</button>`;
@@ -751,7 +753,15 @@ function mvSong(bi,si,d){const e=getEv(),b=e.blocks[bi].songs,j=si+d;
   save();renderEvent()}
 function rmSong(bi,si){getEv().blocks[bi].songs.splice(si,1);save();renderEvent()}
 function delEvent(){if(!confirm('Удалить выступление?'))return;events=events.filter(e=>e.id!==curEv);save();go('vEvents')}
-function startEvent(){const sq=seqOf(curEv);if(!sq.length)return alert('Добавь песни в блоки');if(key()&&liveEv!==curEv){setLive(curEv);pushNow()}openSong(sq[0].id,curEv)}
+/* ▶ начать / ▶ продолжить: эфир не сбрасывается на первую песню, если уже шёл */
+const lastLive=evId=>{const id=lsGet('setlist_last_'+evId);return id&&inEv(evId,id)?id:null};
+function startEvent(fromStart){const sq=seqOf(curEv);if(!sq.length)return alert('Добавь песни в блоки');
+  const last=liveEv===curEv&&!fromStart?lastLive(curEv):null;
+  if(last)return openSong(last,curEv,true);
+  if(key()&&liveEv!==curEv){setLive(curEv);pushNow()}openSong(sq[0].id,curEv)}
+function startBtn(){const b=$('bStart');if(!b)return;const cont=liveEv===curEv&&lastLive(curEv);
+  b.innerHTML=cont?'▶ продолжить<small class="stsub">'+esc((byId(cont)||{}).title||'')+'</small>':'▶ начать';
+  const r=$('bRestart');if(r)r.style.display=cont?'':'none'}
 
 /* выбор песен */
 let pkBlock=null;
@@ -1021,7 +1031,7 @@ async function pollOnline(chain){
 if(!GUEST)setInterval(pollOnline,4000);
 async function addLive(){const e=events.find(x=>x.id===liveEv);if(!e)return;if(isNo(cur))return alert('Заказчик отметил эту песню как «точно не играть»');if(!e.blocks.length)e.blocks.push({id:uid(),name:'Блок 1',songs:[]});
   if(!inEv(liveEv,cur))e.blocks[e.blocks.length-1].songs.push(cur);save();clearTimeout(pushT);await push();openSong(cur,liveEv)}
-function openSong(id,evId){if(!evId&&liveEv&&inEv(liveEv,id))evId=liveEv;if(id!==cur)curPart=-1;cur=id;ctx=evId;const s=byId(id);shift=s.shift||0;if(evId&&liveEv===evId)postNow(evId,id);go('vSong');renderSong();keepAwake()}
+function openSong(id,evId,quiet){if(!evId&&liveEv&&inEv(liveEv,id))evId=liveEv;if(id!==cur)curPart=-1;cur=id;ctx=evId;const s=byId(id);shift=s.shift||0;if(evId&&liveEv===evId&&!quiet)postNow(evId,id);go('vSong');renderSong();keepAwake()}
 function back(){ctx?openEvent(ctx):go('vLib')}
 function renderSong(){
   const s=byId(cur);if(!s)return back();
@@ -1238,7 +1248,7 @@ async function saveSettings(){
 }
 
 /* ---- ЭФИР ---- */
-async function postNow(evId,s){if(!key())return;try{await api('/now/'+evId,{method:'POST',body:JSON.stringify({s})})}catch(e){}}
+async function postNow(evId,s){if(!key())return;if(s&&!String(s).startsWith('__'))lsSet('setlist_last_'+evId,String(s).split('#')[0]);try{await api('/now/'+evId,{method:'POST',body:JSON.stringify({s})})}catch(e){}}
 function pushNow(){clearTimeout(pushT);push()}
 function toggleLive(){
   if(!key())return alert('Для эфира нужен ключ сервера: ⚙ в разделе «Песни»');
