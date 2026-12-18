@@ -1227,9 +1227,9 @@ if(new URLSearchParams(location.search).get('pv'))document.body.classList.add('p
 const pickUrl=id=>location.origin+location.pathname.replace(/index\.html$/,'')+'?pick='+id;
 async function sharePick(){
   const e=getEv();push();const u=pickUrl(e.id);
-  const text=`${e.name?e.name+'. ':''}Выберите песни для вашего вечера: отметьте галочками то, что хотите услышать, и напишите пожелания. Выбор сохраняется сам.`;
-  try{if(navigator.share){await navigator.share({title:'Выбор песен',text,url:u});return}}catch(err){if(err.name==='AbortError')return}
-  copyText(text+'\n'+u);
+  const text=`Добрый день! По этой ссылке вы можете выбрать песни:\n\n${u}`;
+  try{if(navigator.share){await navigator.share({text});return}}catch(err){if(err.name==='AbortError')return}
+  copyText(text);
 }
 let pkData=null;
 async function loadPick(id){
