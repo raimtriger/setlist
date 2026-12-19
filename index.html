@@ -132,6 +132,8 @@ label{display:block;color:var(--mute);font-size:12px;letter-spacing:1.2px;text-t
 .liveadd{width:100%;margin:0 0 16px;padding:13px;color:var(--red);font-weight:500}
 audio{filter:sepia(.15)}
 .pl.cho,.ln.cho{font-weight:600}
+.tl{cursor:pointer;border-radius:8px;margin-left:-6px;margin-right:-6px;padding-left:6px;padding-right:6px;transition:background .2s}
+.tl.lcur{background:rgba(52,199,89,.2)}
 :root{--gr:#1f8a3c;--rd:#c0392b}
 body.guest.dark{--gr:#4ade80;--rd:#ff6b5e}
 .part{border-radius:14px;padding:1px 10px 4px;margin:0 -10px 2px;transition:background .25s}
@@ -282,6 +284,29 @@ body.tvbrand.tvlight{--fg:#15120f;--mute:rgba(21,18,15,.62)}
 body.tvbrand.tvdark{--fg:#fff;--mute:rgba(255,255,255,.72)}
 body.tvbrand.tvlight .tvi img{filter:brightness(0)!important}
 body.tvbrand.tvdark .tvi img{filter:brightness(0) invert(1)!important}
+/* ТВ: тексты как караоке */
+.tvk{display:none;height:100vh;height:100dvh;position:relative;padding:5vh 6vw;flex-direction:column}
+body.tvlyr .tv{display:none}body.tvlyr .tvk{display:flex}body.tvend .tvk{display:none!important}
+.tvkh{display:flex;align-items:center;gap:2.4vh;min-height:8vh}
+.tvkh img{max-height:7vh;max-width:22vw;display:none}.tvkh img.dk{filter:brightness(0) invert(1)}
+body.tvbrand.tvlight .tvkh img{filter:brightness(0)!important}body.tvbrand.tvdark .tvkh img{filter:brightness(0) invert(1)!important}
+.tvkt b{display:block;font-family:var(--serif);font-weight:600;font-size:min(4.4vh,3vw)}
+.tvkt span{color:var(--mute);font-size:min(2.2vh,1.6vw);letter-spacing:.3vh;text-transform:uppercase}
+.tvkl{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.6vh;padding-right:16vh;font-family:var(--sans);overflow:hidden}
+.kl{font-size:min(5vh,3.6vw);line-height:1.2;color:var(--fg);opacity:.34;transition:opacity .4s,transform .4s}
+.kl.pv{opacity:.2;font-size:min(4vh,3vw)}
+.kl.cur{opacity:1;font-size:min(9vh,6.2vw);font-weight:600;line-height:1.12;animation:kin .45s ease}
+.kl.cur.all{font-size:min(6.4vh,4.6vw)}
+.kl .kf{background:linear-gradient(90deg,var(--kf) 50%,var(--kd) 50%);background-size:200% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;animation:kfill var(--kt,3s) linear forwards}
+.kl.hall{font-style:italic}
+.ktag{display:inline-block;font-size:.34em;letter-spacing:.3vh;text-transform:uppercase;vertical-align:.5em;margin-right:1.4vh;color:var(--kf);font-style:normal}
+@keyframes kfill{to{background-position:0 0}}
+@keyframes kin{from{opacity:.3;transform:translateY(3vh)}to{opacity:1;transform:none}}
+.ktitle{font-family:var(--serif);font-weight:600;font-size:min(10vh,7vw);line-height:1.05}
+.ksub{color:var(--mute);font-size:min(3vh,2.2vw);margin-top:2vh}
+.tvkq{position:absolute;right:4vw;bottom:5vh;display:flex;flex-direction:column;align-items:center;gap:1.2vh;color:var(--mute);font-size:min(1.8vh,1.3vw);text-align:center;line-height:1.25}
+.tvkq>div{background:#fff;border-radius:1.6vmin;padding:1.2vmin}.tvkq svg{display:block;width:min(17vh,13vw);height:auto}
+@media (orientation:portrait){.tvkl{padding-right:0;padding-bottom:22vh}.kl{font-size:min(3.6vh,6vw)}.kl.cur{font-size:min(5.4vh,9vw)}.tvkt b{font-size:min(3vh,5vw)}.tvkq svg{width:min(14vh,24vw)}}
 .tvnow{margin-top:5vh;font-size:2.2vh;letter-spacing:.3vh;text-transform:uppercase;color:var(--mute);min-height:9vh}
 .tvnow b{display:block;font-family:var(--serif);text-transform:none;letter-spacing:0;font-size:5vh;color:var(--fg);margin-top:1vh;font-weight:600}
 .tvnow .dot{display:inline-block;margin-right:1.2vh;vertical-align:.2vh}
@@ -335,6 +360,8 @@ body.tvbrand.tvdark .tvi img{filter:brightness(0) invert(1)!important}
       <input type="file" id="brFile" accept="image/*,.svg,.pdf,application/pdf" hidden onchange="brLogo(this)"></div>
     <label>Цвет акцента</label>
     <div class="sw" id="brSw"></div>
+    <label>Что на экране ТВ</label>
+    <div class="sw" id="brTvM"></div>
     <label>Фон экрана для ТВ</label>
     <div class="sw" id="brTv"></div>
     <label>Поём по очереди</label>
@@ -495,6 +522,11 @@ body.tvbrand.tvdark .tvi img{filter:brightness(0) invert(1)!important}
       <div class="tvs">Наведите камеру телефона на QR-код, и тексты песен откроются у вас на экране</div>
       <div class="tvu" id="tvUrl"></div>
     </div>
+  </div>
+  <div class="tvk" id="tvK">
+    <div class="tvkh"><img id="tvKLogo" alt=""><div class="tvkt"><b id="tvKSong"></b><span id="tvKPart"></span></div></div>
+    <div class="tvkl" id="tvKL"></div>
+    <div class="tvkq"><div id="tvKQR"></div><span>Тексты<br>на телефоне</span></div>
   </div>
   <div class="tvfin" id="tvFin">
     <div class="glogo tvlogo" role="img" aria-label="RAIM TRIGER"></div>
@@ -678,6 +710,8 @@ function renderEvent(){
   const br=e.brand||{};$('brTitle').value=br.title||'';$('brDuet').textContent=br.duet?'Вкл':'Выкл';$('brDuet').classList.toggle('on-b',!!br.duet);const cc=(br.color||'#a8231f').toLowerCase();
   const isMono=cc==='mono',tvB=br.tvBg==='brand';
   $('brTv').innerHTML=`<button class="swp${tvB?'':' on'}" onclick="brSet('tvBg','');renderEvent()">Тёмный</button><button class="swp${tvB?' on':''}" onclick="${isMono?"alert('Сначала выбери цвет акцента: в режиме ЧБ фон остаётся тёмным')":"brSet('tvBg','brand');renderEvent()"}">Цвет бренда</button>`;
+  const lyr=br.tvMode==='lyrics';
+  $('brTvM').innerHTML=`<button class="swp${lyr?'':' on'}" onclick="brSet('tvMode','');renderEvent()">QR-код</button><button class="swp${lyr?' on':''}" onclick="brSet('tvMode','lyrics');renderEvent()">Тексты, как караоке</button><span class="hint" style="flex-basis:100%;margin:4px 0 0">${lyr?'На ТВ идёт текст песни строка за строкой, QR в углу. Листай строки тапом по ним, стрелками или педалью.':'На ТВ весь экран занимает QR. Тексты гости смотрят на телефонах.'}</span>`;
   $('brSw').innerHTML=`<button class="swp${br.colorFrom==='logo'&&!isMono?' on':''}" onclick="colorFromLogo()">Из логотипа</button><button class="swp${isMono?' on':''}" onclick="brSet('color','mono');brSet('colorFrom','');renderEvent()">ЧБ</button><span style="flex-basis:100%;height:0"></span>`+SWATCH.map(c=>`<button style="background:${c}" class="${c===cc?'on':''}" onclick="brSet('color','${c}');brSet('colorFrom','');renderEvent()" aria-label="${c}"></button>`).join('')+`<input id="brHex" value="${esc(cc)}" maxlength="7" placeholder="#c8102e" onchange="if(/^#[0-9a-f]{6}$/i.test(this.value)){brSet('color',this.value.toLowerCase());brSet('colorFrom','');renderEvent()}">`;
   if(isMono)$('brHex').value='';else $('brHex').style.boxShadow='0 0 0 2px '+cc;
   const lc=br.logoMono?(br.logoTone==='light'?'lt':br.logoTone==='dark'?'dk':''):'';
@@ -939,9 +973,18 @@ function lineHTML(line,shift,chords,cls){
   }
   if(ch)o+=seg(ch,' ');return`<div class="ln${cls}">${o}</div>`;
 }
-/* o: {duet, me (экран артиста), cur (подсвеченная часть), tap (артист может тапать), artist} */
+/* то же, что сервер отдаёт гостям: без аккордов (чтобы номера строк у артиста и на ТВ совпадали) */
+function stripChords(text){return(text||'').replace(/\r/g,'').split('\n').map(line=>{const t=line.trim(),m=t.match(SEC_RE);
+  if(m&&!CHORD_RE.test(m[1]))return t;const had=/\[[^\]]+\]/.test(line);
+  const nw=line.replace(/\[([^\]]+)\]/g,(a,b)=>CHORD_RE.test(b)?'':a);if(had&&!nw.trim())return null;
+  return had?nw.replace(/ {2,}/g,' ').trimEnd():line.trimEnd()}).filter(l=>l!==null).join('\n')}
+/* все строки песни подряд: {t текст, p номер части, n имя части, r роль} */
+function flatLines(text){const F=[];parseParts(stripChords(text)).forEach((pt,i)=>pt.lines.forEach(line=>{let t=line.trim(),r=pt.role;
+  if(/^[><]\s*/.test(t)){r=t[0]==='>'?'g':'m';t=t.replace(/^[><]\s*/,'')}
+  t=t.replace(/\[([^\]]+)\]/g,(a,b)=>CHORD_RE.test(b)?'':a).replace(/ {2,}/g,' ').trim();if(t)F.push({t,p:i,n:pt.name,r})}));return F}
+/* o: {duet, me (экран артиста), cur (подсвеченная часть), tap (артист может тапать), artist, lines (flatLines: строки можно тапать), cl (текущая строка)} */
 function lyricsHTML(text,shift,chords,o){
-  o=o||{};let out='';
+  o=o||{};let out='',fj=0;const F=o.lines;
   parseParts(text).forEach((pt,i)=>{
     const lab=r=>o.me?{m:'Я',g:'ЗАЛ',b:'ВМЕСТЕ'}[r]:{m:(o.artist||'Артист'),g:'ВЫ',b:'ВСЕ ВМЕСТЕ'}[r];
     const side=r=>r==='b'?'both':((r==='m')===!!o.me?'own':'oth');
@@ -957,7 +1000,10 @@ function lyricsHTML(text,shift,chords,o){
       if(!t){gap=!!body;return}
       if(gap){body+='<div class="sgap"></div>';gap=false}
       const cls=(isChoName(pt.name)?' cho':'')+(o.duet?' '+side(r):'');
-      body+=lineHTML(line,shift,chords,cls);
+      let h1=lineHTML(line,shift,chords,cls);
+      if(F&&h1){const pl=normL(line);for(let k=fj;k<Math.min(F.length,fj+4);k++)if(normL(F[k].t)===pl){fj=k+1;
+        h1=h1.replace('<div class="',`<div data-l="${k}" onclick="event.stopPropagation();setLine(${k})" class="tl${k===o.cl?' lcur':''} `);break}}
+      body+=h1;
     });
     out+=`<div class="part${o.duet&&i===o.cur?' cur':''}" data-i="${i}"${o.tap?` onclick="setPart(${i})"`:''}>${h}${body}</div>`;
   });
@@ -977,8 +1023,20 @@ function cycleRole(i){
 }
 /* артист в эфире: тап по части подсвечивает её у гостей */
 let curPart=-1;
-function setPart(i){if(!ctx||liveEv!==ctx)return;curPart=curPart===i?-1:i;postNow(ctx,cur+(curPart>=0?'#'+curPart:''));
+function setPart(i){if(!ctx||liveEv!==ctx)return;curPart=curPart===i?-1:i;curLine=-1;document.querySelectorAll('#sBody .lcur').forEach(e=>e.classList.remove('lcur'));postNow(ctx,cur+(curPart>=0?'#'+curPart:''));
   document.querySelectorAll('#sBody .part').forEach(e=>e.classList.toggle('cur',+e.dataset.i===curPart))}
+/* артист в эфире: тап по строке (или педаль / стрелки) → строка на ТВ в режиме караоке */
+let curLine=-1,curF=[];
+function setLine(L){if(!ctx||liveEv!==ctx||!curF.length)return;L=Math.max(0,Math.min(curF.length-1,L));curLine=L;curPart=curF[L].p;
+  postNow(ctx,cur+'#'+curPart+'~'+L);
+  document.querySelectorAll('#sBody .part').forEach(e=>e.classList.toggle('cur',+e.dataset.i===curPart&&duetOn(ctx)));
+  document.querySelectorAll('#sBody .tl').forEach(e=>e.classList.toggle('lcur',+e.dataset.l===L));
+  const el=document.querySelector('#sBody .lcur');if(el){const r=el.getBoundingClientRect();if(r.top<innerHeight*.25||r.bottom>innerHeight*.7)scrollBy({top:r.top-innerHeight*.38,behavior:'smooth'})}}
+document.addEventListener('keydown',e=>{
+  if(TVMODE||GUEST||!$('vSong').classList.contains('on')||!ctx||liveEv!==ctx)return;
+  if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))return;
+  const nx=['ArrowDown','ArrowRight','PageDown',' ','Enter'].includes(e.key),pv=['ArrowUp','ArrowLeft','PageUp','Backspace'].includes(e.key);
+  if(!nx&&!pv)return;e.preventDefault();setLine(curLine<0?0:curLine+(nx?1:-1))});
 const duetOn=evId=>{const e=events.find(x=>x.id===evId);return!!(e&&e.brand&&e.brand.duet)};
 function autoMark(){const v=$('eText').value;const o=autoStruct(v);if(o===v)return alert(v.trim()?'Не нашёл повторов: припев не определить':'Сначала вставь текст');$('eText').value=o}
 
@@ -1031,7 +1089,7 @@ async function pollOnline(chain){
 if(!GUEST)setInterval(pollOnline,4000);
 async function addLive(){const e=events.find(x=>x.id===liveEv);if(!e)return;if(isNo(cur))return alert('Заказчик отметил эту песню как «точно не играть»');if(!e.blocks.length)e.blocks.push({id:uid(),name:'Блок 1',songs:[]});
   if(!inEv(liveEv,cur))e.blocks[e.blocks.length-1].songs.push(cur);save();clearTimeout(pushT);await push();openSong(cur,liveEv)}
-function openSong(id,evId,quiet){if(!evId&&liveEv&&inEv(liveEv,id))evId=liveEv;if(id!==cur)curPart=-1;cur=id;ctx=evId;const s=byId(id);shift=s.shift||0;if(evId&&liveEv===evId&&!quiet)postNow(evId,id);go('vSong');renderSong();keepAwake()}
+function openSong(id,evId,quiet){if(!evId&&liveEv&&inEv(liveEv,id))evId=liveEv;if(id!==cur){curPart=-1;curLine=-1}cur=id;ctx=evId;const s=byId(id);shift=s.shift||0;if(evId&&liveEv===evId&&!quiet)postNow(evId,id);go('vSong');renderSong();keepAwake()}
 function back(){ctx?openEvent(ctx):go('vLib')}
 function renderSong(){
   const s=byId(cur);if(!s)return back();
@@ -1049,7 +1107,8 @@ function renderSong(){
   $('sBody').style.fontSize=size+'px';
   $('sBody').classList.toggle('hide-ch',hideCh);$('bCh').classList.toggle('on-b',!hideCh);
   const du=!!ctx&&duetOn(ctx);
-  $('sBody').innerHTML=lyricsHTML(s.text,shift,true,{duet:du,me:true,cur:curPart,tap:du&&liveEv===ctx})||'<div class="mute" style="font-size:15px">Текста пока нет, жми ✎</div>';
+  const lv=!!ctx&&liveEv===ctx;curF=flatLines(s.text);
+  $('sBody').innerHTML=lyricsHTML(s.text,shift,true,{duet:du,me:true,cur:curPart,tap:du&&lv,lines:lv?curF:null,cl:curLine})||'<div class="mute" style="font-size:15px">Текста пока нет, жми ✎</div>';
   const pv=sq[pos-1],nx=sq[pos+1],fin=!nx&&ctx&&liveEv===ctx;
   if(ctx&&liveEv===ctx)$('sBlock').textContent='● эфир · '+$('sBlock').textContent;
   $('liveCtl').classList.toggle('on',!!ctx&&liveEv===ctx);
@@ -1354,15 +1413,51 @@ let tvEv=null;
 async function initTV(id){/* постоянный QR, без лишнего */
   document.body.classList.add('tvmode');$('tabbar').style.display='none';document.title='Тексты песен · QR';
   go('vTV');const url=guestUrl(id);$('tvUrl').textContent=url.replace(/^https?:\/\//,'');
-  try{await loadQRlib();const q=qrcode(0,'M');q.addData(url);q.make();$('tvQR').innerHTML=q.createSvgTag({cellSize:10,margin:1,scalable:true})}catch(e){}
+  try{await loadQRlib();const q=qrcode(0,'M');q.addData(url);q.make();$('tvQR').innerHTML=$('tvKQR').innerHTML=q.createSvgTag({cellSize:10,margin:1,scalable:true})}catch(e){}
   const load=async()=>{try{const r=await fetch(API+'/e/'+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)return;tvEv=await r.json();
     const b=tvEv.brand||{};$('tvBrand').textContent=[b.title,tvEv.name].filter(Boolean).join(' · ');
     tvBg(b);
     $('tvLogo').style.display=b.logo?'block':'none';$('tvLogoCap').textContent=b.logo&&b.logoCaption||'';if(b.logo){$('tvLogo').src=b.logo;$('tvLogo').className=b.logoMono?(b.logoTone==='dark'?'dk':''):''}
+    $('tvKLogo').style.display=b.logo?'block':'none';if(b.logo){$('tvKLogo').src=b.logo;$('tvKLogo').className=$('tvLogo').className}
+    tvLyr=b.tvMode==='lyrics'||/[?&]lyrics=1/.test(location.search);document.body.classList.toggle('tvlyr',tvLyr);tvKColors(b);if(tvLyr&&tvEv.now)tvK(tvEv.now,true);
     }catch(e){}};
-  const poll=async()=>{if(document.hidden)return;try{const r=await fetch(API+'/now/'+encodeURIComponent(id),{cache:'no-store'});if(r.ok)tvEnd(String((await r.json()).s||'')==='__end')}catch(e){}};
-  await load();if(tvEv&&tvEv.now)tvEnd(tvEv.now.s==='__end');setInterval(poll,4000);setInterval(load,300000);keepAwake();
+  const poll=async()=>{if(document.hidden)return;try{const r=await fetch(API+'/now/'+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)return;const n=await r.json();tvEnd(String(n.s||'')==='__end');if(tvLyr)tvK(n)}catch(e){}};
+  /* в режиме караоке опрашиваем раз в секунду, иначе раз в 4 */
+  await load();if(tvEv&&tvEv.now)tvEnd(tvEv.now.s==='__end');(function loop(){setTimeout(async()=>{await poll();loop()},tvLyr?900:4000)})();setInterval(load,30000);keepAwake();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
+}
+/* ---- ТВ-КАРАОКЕ: строка за строкой, заливка по строке в темпе артиста ---- */
+let tvLyr=false,tvKs='',tvKt=0,tvKrate=.11,tvKprev=null;
+function tvKColors(b){const bs=document.body.style,cl=document.body.classList;let kf='#fff';
+  const hex=/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:null;
+  if(cl.contains('tvbrand'))kf='var(--fg)';
+  else if(hex){const [R,G,B]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));const L=(.2126*R+.7152*G+.0722*B)/255;
+    kf=L>.22?hex:'rgb('+[R,G,B].map(v=>Math.round(v+(255-v)*.55)).join(',')+')'}
+  bs.setProperty('--kf',kf);bs.setProperty('--kd',cl.contains('tvlight')?'rgba(21,18,15,.38)':'rgba(255,255,255,.4)')}
+function tvK(n,force){
+  const s=String(n.s||'');if(!force&&s===tvKs)return;
+  const t=n.t||Date.now(),[id,rest]=s.split('#'),part=rest!=null?parseInt(rest):-1,L=rest&&rest.includes('~')?parseInt(rest.split('~')[1]):-1;
+  const song=tvEv&&tvEv.blocks.flatMap(b=>b.songs).find(z=>z.id===id);
+  /* темп: сколько секунд ушло на прошлую строку, на символ; сглаживаем */
+  if(tvKprev&&tvKprev.id===id&&L===tvKprev.L+1&&tvKprev.len){const r=(t-tvKt)/1000/tvKprev.len;if(r>.03&&r<.5)tvKrate=tvKrate*.6+r*.4}
+  tvKs=s;tvKt=t;
+  const box=$('tvKL'),b=(tvEv&&tvEv.brand)||{};
+  if(!song){$('tvKSong').textContent=[b.title,tvEv&&tvEv.name].filter(Boolean).join(' · ');$('tvKPart').textContent='';
+    box.innerHTML=s==='__pause'?'<div class="ktitle">Небольшая пауза</div><div class="ksub">Скоро продолжим</div>':'<div class="ktitle">Поём вместе</div><div class="ksub">Тексты песен появятся здесь</div>';tvKprev=null;return}
+  const F=flatLines(song.text);$('tvKSong').textContent=song.title;
+  const tag=r=>r==='g'?'<span class="ktag">поёт зал</span>':r==='b'?'<span class="ktag">все вместе</span>':'';
+  const duet=!!b.duet;
+  if(L>=0&&F[L]){const c=F[L];$('tvKPart').textContent=c.n||'';
+    const dur=Math.max(1.2,Math.min(9,c.t.length*tvKrate));
+    box.innerHTML=(F[L-1]?`<div class="kl pv">${esc(F[L-1].t)}</div>`:'')+
+      `<div class="kl cur${c.r==='g'?' hall':''}">${duet?tag(c.r):''}<span class="kf" style="--kt:${dur.toFixed(2)}s">${esc(c.t)}</span></div>`+
+      F.slice(L+1,L+3).map(x=>`<div class="kl">${esc(x.t)}</div>`).join('');
+    tvKprev={id,L,len:c.t.length};return}
+  tvKprev=null;
+  if(part>=0){const ls=F.filter(x=>x.p===part);$('tvKPart').textContent=(ls[0]&&ls[0].n)||'';
+    box.innerHTML=ls.slice(0,6).map(x=>`<div class="kl cur all">${esc(x.t)}</div>`).join('');return}
+  $('tvKPart').textContent='';
+  box.innerHTML=`<div class="ktitle">${esc(song.title)}</div>${song.artist?`<div class="ksub">${esc(song.artist)}</div>`:''}`+(F[0]?`<div class="kl" style="margin-top:4vh">${esc(F[0].t)}</div>`:'');
 }
 /* финал: лого артиста, спасибо и QR на первую ссылку (обычно «Заказать выступление») */
 function tvEnd(on){
@@ -1490,13 +1585,13 @@ async function initGuest(id){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)gPoll()});
 }
 let gShown='',gTries={};
-function gStart(){const n=gEv.now||{};const sp=String(n.s||'').split('#');gNow=sp[0];gPart=sp[1]!=null?+sp[1]:-1;gNowT=n.t||0;
+function gStart(){const n=gEv.now||{};const sp=String(n.s||'').split('#');gNow=sp[0];gPart=sp[1]!=null?parseInt(sp[1]):-1;gNowT=n.t||0;
   if(gNow==='__end')gShowFinal();else if(gNow&&gById(gNow)){gShown=gNow;gOpen(gNow,true)}else go('vGuest')}
 async function gLoad(id,first){
   try{const r=await fetch(API+'/e/'+encodeURIComponent(id),{cache:'no-store'});
     if(r.status===404){if(!gEv)$('gList').innerHTML='<div class="empty">Сетлист не найден. Проверь ссылку</div>';return}
     if(!r.ok)throw 0;const d=await r.json();gEv=d;lsSet('g_ev_'+id,JSON.stringify(d));gApply();
-    if(first)gStart();else{const n=d.now||{};if((n.t||0)>=gNowT){gNowT=n.t||0;const sp=String(n.s||'').split('#');gNow=sp[0];gPart=sp[1]!=null?+sp[1]:-1}gSync()}
+    if(first)gStart();else{const n=d.now||{};if((n.t||0)>=gNowT){gNowT=n.t||0;const sp=String(n.s||'').split('#');gNow=sp[0];gPart=sp[1]!=null?parseInt(sp[1]):-1}gSync()}
     if($('vGSong').classList.contains('on'))gRenderSong();
   }catch(e){if(!gEv)$('gList').innerHTML='<div class="empty">Нет интернета. Обнови страницу, когда появится связь</div>'}
 }
@@ -1513,7 +1608,7 @@ function hideHint(){const el=$('gHint');el.style.transform='';el.classList.remov
   document.addEventListener('touchmove',e=>{if(y0===null)return;const dy=Math.max(0,e.touches[0].clientY-y0);$('gHint').style.transition='none';$('gHint').style.transform='translateY('+dy+'px)'},{passive:true});
   document.addEventListener('touchend',e=>{if(y0===null)return;const el=$('gHint'),dy=(e.changedTouches[0].clientY-y0);y0=null;el.style.transition='';if(dy>60)hideHint();else el.style.transform=''},{passive:true})})();
 let gPart=-1;
-function gSetNow(s,t){if(t&&t<gNowT)return;if(t)gNowT=t;const [id,p]=String(s||'').split('#'),part=p!=null&&p!==''?+p:-1;
+function gSetNow(s,t){if(t&&t<gNowT)return;if(t)gNowT=t;const [id,p]=String(s||'').split('#'),part=p!=null&&p!==''?parseInt(p):-1;
   if(id===gNow&&part===gPart)return;const changed=id!==gNow;gNow=id;gPart=part;if(changed)gSync();else gHighlight()}
 function gHighlight(){
   if(gCur!==gNow||!$('vGSong').classList.contains('on'))return;let el=null;
