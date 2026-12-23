@@ -786,7 +786,7 @@ function mvSong(bi,si,d){const e=getEv(),b=e.blocks[bi].songs,j=si+d;
   else [b[si],b[j]]=[b[j],b[si]];
   save();renderEvent()}
 function rmSong(bi,si){getEv().blocks[bi].songs.splice(si,1);save();renderEvent()}
-function delEvent(){if(!confirm('Удалить выступление?'))return;events=events.filter(e=>e.id!==curEv);save();go('vEvents')}
+function delEvent(){if(curEv==='demo')return alert('Это демо из писем агентствам, удалять его нельзя. Переименовать и менять песни можно');if(!confirm('Удалить выступление?'))return;events=events.filter(e=>e.id!==curEv);save();go('vEvents')}
 /* ▶ начать / ▶ продолжить: эфир не сбрасывается на первую песню, если уже шёл */
 const lastLive=evId=>{const id=lsGet('setlist_last_'+evId);return id&&inEv(evId,id)?id:null};
 function startEvent(fromStart){const sq=seqOf(curEv);if(!sq.length)return alert('Добавь песни в блоки');
@@ -1587,15 +1587,20 @@ async function initGuest(id){
 let gShown='',gTries={};
 function gStart(){const n=gEv.now||{};const sp=String(n.s||'').split('#');gNow=sp[0];gPart=sp[1]!=null?parseInt(sp[1]):-1;gNowT=n.t||0;
   if(gNow==='__end')gShowFinal();else if(gNow&&gById(gNow)){gShown=gNow;gOpen(gNow,true)}else go('vGuest')}
+/* демо из писем: если сервер молчит или выступление удалено, показываем запасную копию с сайта */
+let gStatic=false;
+async function gDemo(){try{const r=await fetch('assets/demo.json');if(!r.ok)return false;const d=await r.json();if(gEv)return true;gEv=d;gStatic=true;gApply();gStart();return true}catch(e){return false}}
 async function gLoad(id,first){
-  try{const r=await fetch(API+'/e/'+encodeURIComponent(id),{cache:'no-store'});
-    if(r.status===404){if(!gEv)$('gList').innerHTML='<div class="empty">Сетлист не найден. Проверь ссылку</div>';return}
+  if(gStatic)return;const dm=id==='demo'&&!gEv,ac=dm&&window.AbortController?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),6000);
+  try{const r=await fetch(API+'/e/'+encodeURIComponent(id),Object.assign({cache:'no-store'},ac?{signal:ac.signal}:{}));
+    if(r.status===404){if(dm&&await gDemo())return;if(!gEv)$('gList').innerHTML='<div class="empty">Сетлист не найден. Проверь ссылку</div>';return}
     if(!r.ok)throw 0;const d=await r.json();gEv=d;lsSet('g_ev_'+id,JSON.stringify(d));gApply();
     if(first)gStart();else{const n=d.now||{};if((n.t||0)>=gNowT){gNowT=n.t||0;const sp=String(n.s||'').split('#');gNow=sp[0];gPart=sp[1]!=null?parseInt(sp[1]):-1}gSync()}
     if($('vGSong').classList.contains('on'))gRenderSong();
-  }catch(e){if(!gEv)$('gList').innerHTML='<div class="empty">Нет интернета. Обнови страницу, когда появится связь</div>'}
+  }catch(e){if(dm&&await gDemo())return;if(!gEv)$('gList').innerHTML='<div class="empty">Нет интернета. Обнови страницу, когда появится связь</div>'}
+  finally{clearTimeout(tm)}
 }
-async function gPoll(){if(document.hidden||!gEv)return;
+async function gPoll(){if(document.hidden||!gEv||gStatic)return;
   try{const r=await fetch(API+'/now/'+encodeURIComponent(gEv.id)+'?c='+gCid(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();gSetNow(d.s||'',d.t||0);gHint(d.h)}catch(e){}}
 function gCid(){let c=lsGet('cid');if(!c){c=Math.random().toString(36).slice(2,12);lsSet('cid',c)}return c}
 let gHintT=null;
